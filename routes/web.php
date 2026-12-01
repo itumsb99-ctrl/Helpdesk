@@ -33,6 +33,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('categories', CategoryController::class)->except(['show','destroy']);
         Route::patch('/categories/{category}/toggle', [CategoryController::class, 'toggle'])->name('categories.toggle');
         Route::resource('units', UnitController::class)->except(['show','destroy']);
+        Route::get('/assets/import', [AssetController::class, 'importForm'])->name('assets.import.form');
+        Route::post('/assets/import', [AssetController::class, 'import'])->name('assets.import.store');
         Route::resource('assets', AssetController::class)->except(['show']);
         Route::patch('/units/{unit}/toggle', [UnitController::class, 'toggle'])->name('units.toggle');
         Route::prefix('reports/tickets')->name('reports.tickets.')->group(function () {
