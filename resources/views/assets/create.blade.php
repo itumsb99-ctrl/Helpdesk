@@ -40,8 +40,12 @@
 
                 <div class="col-md-4">
                     <label for="category" class="form-label">Category</label>
-                    <input type="text" id="category" name="category" class="form-control"
-                           maxlength="100" value="{{ old('category') }}">
+                    <select id="category" name="category" class="form-select">
+                        <option value="">Pilih Category</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category }}" @selected(old('category') == $category)>{{ $category }}</option>
+                        @endforeach
+                    </select>
                 </div>
 
                 <div class="col-md-4">
@@ -52,8 +56,12 @@
 
                 <div class="col-md-4">
                     <label for="floor" class="form-label">Floor</label>
-                    <input type="text" id="floor" name="floor" class="form-control"
-                           maxlength="50" value="{{ old('floor') }}">
+                    <select id="floor" name="floor" class="form-select">
+                        <option value="">Pilih Floor</option>
+                        @foreach ($floors as $floor)
+                            <option value="{{ $floor }}" @selected(old('floor') == $floor)>{{ $floor }}</option>
+                        @endforeach
+                    </select>
                 </div>
 
                 <div class="col-md-6">
@@ -94,9 +102,12 @@
 
                 <div class="col-md-4">
                     <label for="asset_condition" class="form-label">Kondisi</label>
-                    <input type="text" id="asset_condition" name="asset_condition" class="form-control"
-                           maxlength="50" value="{{ old('asset_condition') }}"
-                           placeholder="Contoh: Baik / Rusak">
+                    <select id="asset_condition" name="asset_condition" class="form-select">
+                        <option value="">Pilih Kondisi</option>
+                        @foreach ($conditions as $condition)
+                            <option value="{{ $condition }}" @selected(old('asset_condition') == $condition)>{{ $condition }}</option>
+                        @endforeach
+                    </select>
                 </div>
 
                 <div class="col-md-4">
