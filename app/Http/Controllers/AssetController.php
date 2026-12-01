@@ -124,16 +124,48 @@ class AssetController extends Controller
 
     public function edit(string $id)
     {
-        //
+        $asset = Asset::findOrFail($id);
+
+        return view('assets.edit', compact('asset'));
     }
 
     public function update(Request $request, string $id)
     {
-        //
+        $asset = Asset::findOrFail($id);
+
+        $data = $request->validate([
+            'device_name' => ['required', 'string', 'max:150'],
+            'operating_system' => ['nullable', 'string', 'max:100'],
+            'category' => ['nullable', 'string', 'max:100'],
+            'department' => ['nullable', 'string', 'max:150'],
+            'floor' => ['nullable', 'string', 'max:50'],
+            'location' => ['nullable', 'string', 'max:255'],
+            'brand' => ['nullable', 'string', 'max:100'],
+            'processor' => ['nullable', 'string', 'max:150'],
+            'ram' => ['nullable', 'string', 'max:50'],
+            'storage' => ['nullable', 'string', 'max:100'],
+            'ip_address' => ['nullable', 'ip'],
+            'asset_condition' => ['nullable', 'string', 'max:50'],
+            'notes' => ['nullable', 'string'],
+            'recommendation' => ['nullable', 'string'],
+            'replacement_plan' => ['nullable', 'string', 'max:50'],
+            'estimated_cost' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $asset->update($data);
+
+        return redirect()
+            ->route('assets.index')
+            ->with('success', 'Data aset IT berhasil diperbarui.');
     }
 
     public function destroy(string $id)
     {
-        //
+        $asset = Asset::findOrFail($id);
+        $asset->delete();
+
+        return redirect()
+            ->route('assets.index')
+            ->with('success', 'Data aset IT berhasil dihapus.');
     }
 }
