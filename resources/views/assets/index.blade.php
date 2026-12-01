@@ -12,6 +12,9 @@
                 <div class="small text-secondary">Pengelolaan data inventaris perangkat teknologi informasi.</div>
             </div>
             <div class="d-flex gap-2">
+                <a href="{{ route('assets.dashboard') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-bar-chart-line me-1"></i> Dashboard
+                </a>
                 <a href="{{ route('assets.import.form') }}" class="btn btn-success btn-sm">
                     <i class="bi bi-file-earmark-arrow-up me-1"></i> Import Excel
                 </a>
