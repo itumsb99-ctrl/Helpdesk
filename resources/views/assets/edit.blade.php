@@ -113,8 +113,8 @@
 
                 <div class="col-md-4">
                     <label for="replacement_plan" class="form-label">Rencana Penggantian (Bulan/Tahun)</label>
-                    <input type="text" id="replacement_plan" name="replacement_plan" class="form-control"
-                           maxlength="50" value="{{ old('replacement_plan', $asset->replacement_plan) }}" placeholder="Contoh: 06/2027">
+                    <input type="month" id="replacement_plan" name="replacement_plan" class="form-control"
+                           value="{{ old('replacement_plan', $asset->replacement_plan_input) }}">
                 </div>
 
                 <div class="col-md-6">
