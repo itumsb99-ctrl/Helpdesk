@@ -187,15 +187,21 @@ new Chart(document.getElementById('trendChart'), {
         datasets: [{
             label: 'Tiket',
             data: @json($trend->pluck('total')),
-            borderColor: '#12a9b0',
-            backgroundColor: 'rgba(18,169,176,.14)',
+            borderColor: '#2b9c91',
+            backgroundColor: 'rgba(43,156,145,.16)',
+            pointBackgroundColor: '#162742',
+            pointBorderColor: '#ffffff',
+            pointHoverBackgroundColor: '#197d77',
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            borderWidth: 3,
             fill: true,
             tension: .35
         }]
     },
     options: {
         plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        scales: { x: { grid: { display: false }, ticks: { color: '#657991' } }, y: { beginAtZero: true, ticks: { precision: 0, color: '#657991' }, grid: { color: '#e3eaf0' } } }
     }
 });
 
@@ -205,7 +211,9 @@ new Chart(document.getElementById('statusChart'), {
         labels: @json($statusData->map(fn ($item) => $statusLabels[$item->status] ?? $item->status)),
         datasets: [{
             data: @json($statusData->pluck('total')),
-            backgroundColor: ['#12a9b0', '#9dc42c', '#f2c14e', '#0b7880', '#6f9f24', '#8ba6a6']
+            backgroundColor: ['#2b9c91', '#162742', '#8fb7c8', '#a8c5b7', '#e9d69b', '#9baec2'],
+            borderColor: '#ffffff',
+            borderWidth: 3
         }]
     },
     options: { plugins: { legend: { position: 'bottom' } } }
