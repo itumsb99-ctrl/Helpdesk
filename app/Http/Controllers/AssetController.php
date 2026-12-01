@@ -111,6 +111,13 @@ class AssetController extends Controller
         return redirect()->route('assets.index')->with('success', 'Data aset IT berhasil ditambahkan.');
     }
 
+    public function export()
+    {
+        $filename = 'data_asset_it_' . now()->format('Ymd_His') . '.xlsx';
+
+        return Excel::download(new AssetsExport(), $filename);
+    }
+
     public function importForm()
     {
         return view('assets.import');
