@@ -103,7 +103,7 @@ class AssetController extends Controller
             'asset_condition' => ['nullable', 'string', 'max:50'],
             'notes' => ['nullable', 'string'],
             'recommendation' => ['nullable', 'string'],
-            'replacement_plan' => ['nullable', 'string', 'max:50'],
+            'replacement_plan' => ['nullable', 'date_format:Y-m'],
             'estimated_cost' => ['nullable', 'numeric', 'min:0'],
         ]);
 
@@ -176,7 +176,7 @@ class AssetController extends Controller
             'asset_condition' => ['nullable', 'string', 'max:50'],
             'notes' => ['nullable', 'string'],
             'recommendation' => ['nullable', 'string'],
-            'replacement_plan' => ['nullable', 'string', 'max:50'],
+            'replacement_plan' => ['nullable', 'date_format:Y-m'],
             'estimated_cost' => ['nullable', 'numeric', 'min:0'],
         ]);
 
