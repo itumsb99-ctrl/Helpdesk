@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('title','Helpdesk') - Rumah Sakit UniMedika Setu Bekasi</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -74,7 +74,7 @@ body{background:var(--uni-bg);color:var(--uni-text)}a{color:var(--bs-link-color)
     <i class="bi bi-list fs-4"></i>
 </button>
 <div><div class="text-secondary small">Rumah Sakit UniMedika Setu Bekasi · Sistem Layanan Teknologi Informasi</div><h4 class="mb-0 fw-bold">@yield('heading','Dashboard')</h4></div></div>
-<div class="d-flex align-items-center gap-2 flex-shrink-0"><div class="dropdown"><button class="btn btn-light border position-relative" data-bs-toggle="dropdown" title="Notifikasi"><i class="bi bi-bell"></i>@if(auth()->user()->unreadNotifications()->count())<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger">{{ auth()->user()->unreadNotifications()->count() }}</span>@endif</button>
+<div class="d-flex align-items-center gap-2 flex-shrink-0"><div class="dropdown"><button id="notificationDropdown" class="btn btn-light border position-relative" data-bs-toggle="dropdown" title="Notifikasi" aria-label="Notifikasi"><i class="bi bi-bell"></i>@if(auth()->user()->unreadNotifications()->count())<span id="unreadNotificationCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger">{{ auth()->user()->unreadNotifications()->count() }}</span>@endif</button>
 <div class="dropdown-menu dropdown-menu-end p-2 shadow" style="width:min(360px,90vw)"><div class="fw-semibold px-2 py-1">Notifikasi SLA terbaru</div>
 @forelse(auth()->user()->notifications()->latest()->limit(5)->get() as $notification)<a class="dropdown-item rounded py-2 {{ $notification->read_at ? '' : 'bg-light' }}" href="{{ $notification->data['url'] ?? route('dashboard') }}"><div class="fw-semibold small">{{ $notification->data['title'] ?? 'Notifikasi' }}</div><div class="small text-secondary text-wrap">{{ $notification->data['message'] ?? '' }}</div><div class="small text-muted">{{ $notification->created_at->diffForHumans() }}</div></a>
 @empty<div class="small text-secondary px-2 py-3">Belum ada notifikasi.</div>@endforelse</div></div><span class="badge text-bg-light border p-2">{{ now()->translatedFormat('d M Y') }}</span></div></div>
@@ -82,5 +82,41 @@ body{background:var(--uni-bg);color:var(--uni-text)}a{color:var(--bs-link-color)
 @if($errors->any())<div class="alert alert-danger"><ul class="mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 @yield('content')</main></div>
 @else @yield('guest') @endif
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>@stack('scripts')
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const notificationButton = document.getElementById('notificationDropdown');
+
+    if (!notificationButton) return;
+
+    notificationButton.addEventListener('shown.bs.dropdown', async function () {
+        const badge = document.getElementById('unreadNotificationCount');
+
+        if (!badge) return;
+
+        try {
+            const response = await fetch(@json(route('notifications.mark-as-read')), {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            if (!response.ok) return;
+
+            const result = await response.json();
+
+            if (result.unread_count === 0) {
+                badge.remove();
+            }
+        } catch (error) {
+            console.error('Gagal memperbarui status notifikasi:', error);
+        }
+    });
+});
+</script>
+@stack('scripts')
 </body></html>
