@@ -3,7 +3,9 @@
 namespace App\Imports;
 
 use App\Models\Asset;
+use DateTimeInterface;
 use Illuminate\Support\Collection;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithLimit;
 use Maatwebsite\Excel\Concerns\WithStartRow;
@@ -86,14 +88,14 @@ class AssetsSheetImport implements ToCollection, WithStartRow, WithLimit
         if (is_numeric($value)) {
             try {
                 return Date::excelToDateTimeObject((float) $value)->format('Y-m');
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 return $this->clean($value);
             }
         }
 
         $value = trim((string) $value);
 
-        if (preg_match('/^(\\d{1,2})\\/(\\d{4})$/', $value, $matches)) {
+        if (preg_match('/^(\d{1,2})\/(\d{4})$/', $value, $matches)) {
             return sprintf('%04d-%02d', (int) $matches[2], (int) $matches[1]);
         }
 
