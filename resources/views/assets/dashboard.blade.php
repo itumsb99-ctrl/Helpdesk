@@ -49,44 +49,79 @@
     <div class="col-lg-6">
         <div class="card content-card h-100"><div class="card-body">
             <h6 class="fw-bold mb-3">Perangkat Berdasarkan Category</h6>
-            @forelse($categoryStats as $item)
-                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
-                    <span>{{ $item->category }}</span><span class="badge text-bg-light border">{{ number_format($item->total, 0, ',', '.') }} perangkat</span>
-                </div>
-            @empty
+            @if($categoryStats->isNotEmpty())
+                <div style="height:320px"><canvas id="categoryChart" aria-label="Grafik jumlah perangkat berdasarkan kategori"></canvas></div>
+            @else
                 <div class="text-secondary small">Belum ada data kategori.</div>
-            @endforelse
+            @endif
         </div></div>
     </div>
     <div class="col-lg-6">
         <div class="card content-card h-100"><div class="card-body">
-            <h6 class="fw-bold mb-3">Kondisi Perangkat</h6>
-            @forelse($conditionStats as $item)
-                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
-                    <span>{{ $item->asset_condition }}</span><span class="badge text-bg-light border">{{ number_format($item->total, 0, ',', '.') }} perangkat</span>
-                </div>
-            @empty
+            <h6 class="fw-bold mb-3">Komposisi Kondisi Perangkat</h6>
+            @if($conditionStats->isNotEmpty())
+                <div style="height:320px"><canvas id="conditionChart" aria-label="Grafik kondisi perangkat"></canvas></div>
+            @else
                 <div class="text-secondary small">Belum ada data kondisi.</div>
-            @endforelse
+            @endif
         </div></div>
     </div>
     <div class="col-12">
         <div class="card content-card"><div class="card-body">
             <h6 class="fw-bold mb-3">Perangkat Berdasarkan Floor</h6>
-            <div class="row g-2">
-                @forelse($floorStats as $item)
-                    <div class="col-sm-6 col-md-4 col-xl-3">
-                        <div class="border rounded-3 p-3 h-100">
-                            <div class="small text-secondary">{{ $item->floor }}</div>
-                            <div class="fs-4 fw-bold">{{ number_format($item->total, 0, ',', '.') }}</div>
-                            <div class="small text-secondary">perangkat</div>
-                        </div>
-                    </div>
-                @empty
-                    <div class="col-12 text-secondary small">Belum ada data floor.</div>
-                @endforelse
-            </div>
+            @if($floorStats->isNotEmpty())
+                <div style="height:340px"><canvas id="floorChart" aria-label="Grafik jumlah perangkat berdasarkan lantai"></canvas></div>
+            @else
+                <div class="text-secondary small">Belum ada data floor.</div>
+            @endif
         </div></div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const categoryLabels = @json($categoryStats->pluck('category')->values());
+    const categoryValues = @json($categoryStats->pluck('total')->map(fn ($value) => (int) $value)->values());
+    const conditionLabels = @json($conditionStats->pluck('asset_condition')->values());
+    const conditionValues = @json($conditionStats->pluck('total')->map(fn ($value) => (int) $value)->values());
+    const floorLabels = @json($floorStats->pluck('floor')->values());
+    const floorValues = @json($floorStats->pluck('total')->map(fn ($value) => (int) $value)->values());
+
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } }
+    };
+
+    const categoryCanvas = document.getElementById('categoryChart');
+    if (categoryCanvas) {
+        new Chart(categoryCanvas, {
+            type: 'bar',
+            data: { labels: categoryLabels, datasets: [{ label: 'Jumlah perangkat', data: categoryValues, borderWidth: 1 }] },
+            options: { ...commonOptions, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+    }
+
+    const conditionCanvas = document.getElementById('conditionChart');
+    if (conditionCanvas) {
+        new Chart(conditionCanvas, {
+            type: 'doughnut',
+            data: { labels: conditionLabels, datasets: [{ label: 'Jumlah perangkat', data: conditionValues, borderWidth: 1 }] },
+            options: { ...commonOptions, plugins: { ...commonOptions.plugins, legend: { position: 'right' } } }
+        });
+    }
+
+    const floorCanvas = document.getElementById('floorChart');
+    if (floorCanvas) {
+        new Chart(floorCanvas, {
+            type: 'bar',
+            data: { labels: floorLabels, datasets: [{ label: 'Jumlah perangkat', data: floorValues, borderWidth: 1 }] },
+            options: { ...commonOptions, indexAxis: 'y', scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+    }
+});
+</script>
+@endpush
