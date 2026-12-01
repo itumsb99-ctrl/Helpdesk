@@ -21,6 +21,13 @@
             </a>
         </div>
 
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
         <form method="GET" action="{{ route('assets.index') }}" class="mb-3">
             <div class="row g-2">
 
@@ -152,6 +159,12 @@
                                    class="btn btn-outline-primary btn-sm">
                                     Ubah
                                 </a>
+                                <form method="POST" action="{{ route('assets.destroy', $asset) }}" class="d-inline"
+                                      onsubmit="return confirm('Yakin ingin menghapus data aset ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+                                </form>
                             </td>
                         </tr>
                     @empty
