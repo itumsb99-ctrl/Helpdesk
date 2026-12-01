@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Imports\AssetsWorkbookImport;
 use App\Models\Asset;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class AssetController extends Controller
 {
@@ -11,7 +13,6 @@ class AssetController extends Controller
     {
         $query = Asset::query();
 
-        // Search device name, brand, processor, and IP address.
         if ($request->filled('search')) {
             $search = $request->search;
 
@@ -23,64 +24,27 @@ class AssetController extends Controller
             });
         }
 
-        // Filter asset inventory.
-        $filters = [
-            'category',
-            'department',
-            'floor',
-            'location',
-            'asset_condition',
-        ];
-
-        foreach ($filters as $filter) {
+        foreach (['category', 'department', 'floor', 'location', 'asset_condition'] as $filter) {
             if ($request->filled($filter)) {
                 $query->where($filter, $request->input($filter));
             }
         }
 
-        $assets = $query
-            ->orderBy('device_name')
-            ->paginate(15)
-            ->withQueryString();
+        $assets = $query->orderBy('device_name')->paginate(15)->withQueryString();
 
-        // Build filter options from existing asset data.
-        $categories = Asset::whereNotNull('category')
-            ->where('category', '!=', '')
-            ->distinct()
-            ->orderBy('category')
-            ->pluck('category');
-
-        $departments = Asset::whereNotNull('department')
-            ->where('department', '!=', '')
-            ->distinct()
-            ->orderBy('department')
-            ->pluck('department');
-
-        $floors = Asset::whereNotNull('floor')
-            ->where('floor', '!=', '')
-            ->distinct()
-            ->orderBy('floor')
-            ->pluck('floor');
-
-        $locations = Asset::whereNotNull('location')
-            ->where('location', '!=', '')
-            ->distinct()
-            ->orderBy('location')
-            ->pluck('location');
-
-        $conditions = Asset::whereNotNull('asset_condition')
-            ->where('asset_condition', '!=', '')
-            ->distinct()
-            ->orderBy('asset_condition')
-            ->pluck('asset_condition');
+        $categories = Asset::whereNotNull('category')->where('category', '!=', '')
+            ->distinct()->orderBy('category')->pluck('category');
+        $departments = Asset::whereNotNull('department')->where('department', '!=', '')
+            ->distinct()->orderBy('department')->pluck('department');
+        $floors = Asset::whereNotNull('floor')->where('floor', '!=', '')
+            ->distinct()->orderBy('floor')->pluck('floor');
+        $locations = Asset::whereNotNull('location')->where('location', '!=', '')
+            ->distinct()->orderBy('location')->pluck('location');
+        $conditions = Asset::whereNotNull('asset_condition')->where('asset_condition', '!=', '')
+            ->distinct()->orderBy('asset_condition')->pluck('asset_condition');
 
         return view('assets.index', compact(
-            'assets',
-            'categories',
-            'departments',
-            'floors',
-            'locations',
-            'conditions'
+            'assets', 'categories', 'departments', 'floors', 'locations', 'conditions'
         ));
     }
 
@@ -112,14 +76,31 @@ class AssetController extends Controller
 
         Asset::create($data);
 
-        return redirect()
-            ->route('assets.index')
-            ->with('success', 'Data aset IT berhasil ditambahkan.');
+        return redirect()->route('assets.index')->with('success', 'Data aset IT berhasil ditambahkan.');
     }
 
-    public function show(string $id)
+    public function importForm()
     {
-        //
+        return view('assets.import');
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,xls', 'max:10240'],
+        ]);
+
+        $import = new AssetsWorkbookImport();
+        Excel::import($import, $request->file('file'));
+
+        $sheet = $import->assetsSheet();
+
+        return redirect()->route('assets.index')->with(
+            'success',
+            'Import selesai. ' . $sheet->importedCount() . ' data baru ditambahkan, '
+            . $sheet->updatedCount() . ' data sumber diperbarui, dan '
+            . $sheet->skippedCount() . ' baris tanpa Device Name dilewati.'
+        );
     }
 
     public function edit(string $id)
@@ -154,18 +135,13 @@ class AssetController extends Controller
 
         $asset->update($data);
 
-        return redirect()
-            ->route('assets.index')
-            ->with('success', 'Data aset IT berhasil diperbarui.');
+        return redirect()->route('assets.index')->with('success', 'Data aset IT berhasil diperbarui.');
     }
 
     public function destroy(string $id)
     {
-        $asset = Asset::findOrFail($id);
-        $asset->delete();
+        Asset::findOrFail($id)->delete();
 
-        return redirect()
-            ->route('assets.index')
-            ->with('success', 'Data aset IT berhasil dihapus.');
+        return redirect()->route('assets.index')->with('success', 'Data aset IT berhasil dihapus.');
     }
 }
