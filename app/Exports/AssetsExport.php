@@ -10,6 +10,8 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 
 class AssetsExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize
 {
+    private int $rowNumber = 0;
+
     public function collection()
     {
         return Asset::orderBy('device_name')->get();
@@ -40,11 +42,10 @@ class AssetsExport implements FromCollection, WithHeadings, WithMapping, ShouldA
 
     public function map($asset): array
     {
-        static $number = 0;
-        $number++;
+        $this->rowNumber++;
 
         return [
-            $number,
+            $this->rowNumber,
             $asset->device_name,
             $asset->operating_system,
             $asset->category,
