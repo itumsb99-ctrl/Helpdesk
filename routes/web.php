@@ -34,6 +34,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('/categories/{category}/toggle', [CategoryController::class, 'toggle'])->name('categories.toggle');
         Route::resource('units', UnitController::class)->except(['show','destroy']);
         Route::get('/assets/dashboard', [AssetController::class, 'dashboard'])->name('assets.dashboard');
+        Route::get('/assets/export', [AssetController::class, 'export'])->name('assets.export');
         Route::get('/assets/import', [AssetController::class, 'importForm'])->name('assets.import.form');
         Route::post('/assets/import', [AssetController::class, 'import'])->name('assets.import.store');
         Route::resource('assets', AssetController::class)->except(['show']);
