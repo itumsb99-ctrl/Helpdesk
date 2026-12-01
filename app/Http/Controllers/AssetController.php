@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\AssetsExport;
 use App\Imports\AssetsWorkbookImport;
 use App\Models\Asset;
 use Illuminate\Http\Request;
