@@ -29,6 +29,8 @@ body{background:var(--uni-bg);color:var(--uni-text)}a{color:var(--bs-link-color)
     .main h4{font-size:1.15rem;line-height:1.4}
     .main .table-responsive{-webkit-overflow-scrolling:touch}
     .main .card-body{padding:14px}
+    .main .card-body > .d-flex.gap-2{flex-wrap:wrap}
+    .main .card-body form.d-flex .form-control,.main .card-body form.d-flex .form-select{flex:1 1 145px;min-width:0}
     .main .btn{min-height:38px}
     .main .form-control,.main .form-select{min-height:44px}
     .main .dropdown-menu{max-width:calc(100vw - 24px)}
