@@ -45,7 +45,7 @@ class AssetsSheetImport implements ToCollection, WithStartRow, WithLimit
                 'asset_condition' => $this->clean($values[12] ?? null),
                 'notes' => $this->clean($values[13] ?? null),
                 'recommendation' => $this->clean($values[14] ?? null),
-                'replacement_plan' => $this->clean($values[15] ?? null),
+                'replacement_plan' => $this->normalizeReplacementPlan($values[15] ?? null),
                 'estimated_cost' => is_numeric($values[16] ?? null)
                     ? $values[16]
                     : null,
@@ -71,6 +71,33 @@ class AssetsSheetImport implements ToCollection, WithStartRow, WithLimit
     public function limit(): int
     {
         return 207;
+    }
+
+    private function normalizeReplacementPlan(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        if ($value instanceof DateTimeInterface) {
+            return $value->format('Y-m');
+        }
+
+        if (is_numeric($value)) {
+            try {
+                return Date::excelToDateTimeObject((float) $value)->format('Y-m');
+            } catch (\\Throwable $exception) {
+                return $this->clean($value);
+            }
+        }
+
+        $value = trim((string) $value);
+
+        if (preg_match('/^(\\d{1,2})\\/(\\d{4})$/', $value, $matches)) {
+            return sprintf('%04d-%02d', (int) $matches[2], (int) $matches[1]);
+        }
+
+        return $value;
     }
 
     private function clean(mixed $value): ?string
