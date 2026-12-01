@@ -20,8 +20,16 @@ class TicketController extends Controller
     {
         $user = $request->user();
         $query = Ticket::with(['category','requester','technician'])->latest();
-        if ($user->role === 'pegawai') $query->where('user_id',$user->id);
-        if ($user->role === 'teknisi') $query->where('technician_id',$user->id);
+        if ($user->role === 'pegawai') {
+            $query->where('user_id', $user->id);
+        }
+
+        if ($user->role === 'teknisi') {
+            $query->where(function ($builder) use ($user) {
+                $builder->where('technician_id', $user->id)
+                    ->orWhere('user_id', $user->id);
+            });
+        }
         if ($request->filled('q')) $query->where(fn($q)=>$q->where('ticket_number','like','%'.$request->q.'%')->orWhere('title','like','%'.$request->q.'%'));
         if ($request->filled('status')) $query->where('status',$request->status);
         if ($request->filled('priority')) $query->where('priority',$request->priority);
