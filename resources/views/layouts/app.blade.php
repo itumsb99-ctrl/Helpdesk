@@ -43,6 +43,48 @@ body{background:var(--uni-bg);color:var(--uni-text)}a{color:var(--bs-link-color)
     .main .stat .fs-2{font-size:1.5rem!important}
     .main .badge{white-space:normal}
 }
+
+/* Layout stabil untuk desktop, tablet, dan ponsel */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;max-width:100%;min-height:100%;margin:0}
+body{overflow-x:hidden}
+.app-shell{display:flex;align-items:stretch;width:100%;max-width:100%;min-height:100vh;overflow-x:clip}
+.app-shell>.sidebar{flex:0 0 270px;width:270px;max-width:270px;min-width:270px;min-height:100vh}
+.app-shell>.main{flex:1 1 0%;width:calc(100% - 270px);max-width:calc(100% - 270px);min-width:0;overflow-x:hidden}
+.main>*{min-width:0;max-width:100%}
+.main .row{--bs-gutter-x:1.25rem}
+.main [class*="col-"]{min-width:0}
+.main .table-responsive{display:block;width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.main table{max-width:100%}
+.main img,.main canvas,.main svg{max-width:100%;height:auto}
+.main .card,.main .content-card,.main .stat{min-width:0;max-width:100%}
+.main .card-header,.main .card-body,.main .card-footer{min-width:0}
+.main .form-control,.main .form-select{max-width:100%;min-width:0}
+.main .btn-group{flex-wrap:wrap}
+.main pre,.main code{overflow-wrap:anywhere;white-space:pre-wrap}
+@media(min-width:768px){
+    .app-shell{display:flex!important;flex-direction:row!important}
+    .app-shell>.sidebar{position:relative!important;transform:none!important;visibility:visible!important}
+    .app-shell>.sidebar .offcanvas-body{display:block!important}
+    .app-shell>.main{padding:24px!important}
+}
+@media(min-width:768px) and (max-width:1100px){
+    .app-shell>.sidebar{flex-basis:235px;width:235px;max-width:235px;min-width:235px}
+    .app-shell>.main{width:calc(100% - 235px);max-width:calc(100% - 235px);padding:18px!important}
+}
+@media(max-width:767.98px){
+    .app-shell{display:block!important;width:100%;overflow-x:hidden}
+    .app-shell>.sidebar{position:fixed;top:0;bottom:0;left:0;flex:none;width:280px;max-width:min(280px,85vw);min-width:0;min-height:100vh;z-index:1055}
+    .app-shell>.main{display:block;width:100%;max-width:100%;padding:14px!important;overflow-x:hidden}
+    .main .row{--bs-gutter-x:1rem}
+    .main .table-responsive{margin-bottom:.75rem}
+    .main .d-flex.justify-content-between{flex-wrap:wrap}
+    .main .dropdown-menu{max-width:calc(100vw - 24px)}
+}
+@media(max-width:400px){
+    .app-shell>.main{padding:10px!important}
+}
+
 </style>
 </head><body>
 @if(auth()->check())
