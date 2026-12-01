@@ -44,6 +44,28 @@ body{background:var(--uni-bg);color:var(--uni-text)}a{color:var(--bs-link-color)
     .main .badge{white-space:normal}
 }
 
+/* Paksa warna sidebar konsisten; Bootstrap offcanvas-md dapat menimpa background */
+.sidebar,
+.sidebar.offcanvas-md,
+.sidebar.offcanvas-start{
+    --bs-offcanvas-bg:var(--uni-navy);
+    --bs-offcanvas-color:#fff;
+    background-color:var(--uni-navy)!important;
+    color:#fff!important;
+}
+.sidebar .offcanvas-body,
+.sidebar .offcanvas-header,
+.sidebar .brand,
+.sidebar .brand-subtitle,
+.sidebar .small,
+.sidebar .fw-semibold{color:#fff}
+.sidebar .brand-subtitle,
+.sidebar .text-white-50{color:#c5d5e5!important}
+.sidebar .navlinks a{color:#dce6f1!important}
+.sidebar .navlinks a:hover,
+.sidebar .navlinks a:focus-visible{background:rgba(255,255,255,.12)!important;color:#fff!important}
+.sidebar .navlinks a.active{background:rgba(43,156,145,.28)!important;border-left-color:var(--uni-teal)!important;color:#fff!important}
+.sidebar .border-top{border-color:rgba(255,255,255,.25)!important}
 /* Layout stabil untuk desktop, tablet, dan ponsel */
 *,*::before,*::after{box-sizing:border-box}
 html,body{width:100%;max-width:100%;min-height:100%;margin:0}
