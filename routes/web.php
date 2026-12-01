@@ -20,7 +20,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware('auth')->group(function () {
-    Route::post('/notifications/mark-as-read', function (\\Illuminate\\Http\\Request $request) {
+    Route::post('/notifications/mark-as-read', function (Illuminate\Http\Request $request) {
         $request->user()->unreadNotifications()->update(['read_at' => now()]);
 
         return response()->json(['unread_count' => 0]);
