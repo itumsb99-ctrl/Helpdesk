@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Asset extends Model
 {
     protected $fillable = [
+        'source_key',
         'device_name',
         'operating_system',
         'category',
