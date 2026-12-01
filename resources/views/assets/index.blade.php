@@ -73,6 +73,17 @@
                 </div>
 
                 <div class="col-md-2">
+                    <select name="location" class="form-select">
+                        <option value="">Semua Lokasi</option>
+                        @foreach($locations as $item)
+                            <option value="{{ $item }}" @selected(request('location') == $item)>
+                                {{ $item }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="col-md-2">
                     <select name="asset_condition" class="form-select">
                         <option value="">Semua Kondisi</option>
                         @foreach($conditions as $item)
