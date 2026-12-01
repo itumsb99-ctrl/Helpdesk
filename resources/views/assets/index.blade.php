@@ -120,7 +120,7 @@
                             <td>{{ $asset->asset_condition ?: '-' }}</td>
                             <td>{{ $asset->notes ?: '-' }}</td>
                             <td>{{ $asset->recommendation ?: '-' }}</td>
-                            <td>{{ $asset->replacement_plan ?: '-' }}</td>
+                            <td>{{ $asset->replacement_plan ? $asset->replacement_plan_display : '-' }}</td>
                             <td>{{ $asset->estimated_cost !== null ? 'Rp ' . number_format((float) $asset->estimated_cost, 0, ',', '.') : '-' }}</td>
                             <td class="text-nowrap">
                                 <a href="{{ route('assets.edit', $asset) }}" class="btn btn-outline-primary btn-sm">Ubah</a>
