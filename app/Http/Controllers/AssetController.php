@@ -50,7 +50,14 @@ class AssetController extends Controller
 
     public function create()
     {
-        return view('assets.create');
+        $categories = Asset::whereNotNull('category')->where('category', '!=', '')
+            ->distinct()->orderBy('category')->pluck('category');
+        $floors = Asset::whereNotNull('floor')->where('floor', '!=', '')
+            ->distinct()->orderBy('floor')->pluck('floor');
+        $conditions = Asset::whereNotNull('asset_condition')->where('asset_condition', '!=', '')
+            ->distinct()->orderBy('asset_condition')->pluck('asset_condition');
+
+        return view('assets.create', compact('categories', 'floors', 'conditions'));
     }
 
     public function store(Request $request)
@@ -107,7 +114,14 @@ class AssetController extends Controller
     {
         $asset = Asset::findOrFail($id);
 
-        return view('assets.edit', compact('asset'));
+        $categories = Asset::whereNotNull('category')->where('category', '!=', '')
+            ->distinct()->orderBy('category')->pluck('category');
+        $floors = Asset::whereNotNull('floor')->where('floor', '!=', '')
+            ->distinct()->orderBy('floor')->pluck('floor');
+        $conditions = Asset::whereNotNull('asset_condition')->where('asset_condition', '!=', '')
+            ->distinct()->orderBy('asset_condition')->pluck('asset_condition');
+
+        return view('assets.edit', compact('asset', 'categories', 'floors', 'conditions'));
     }
 
     public function update(Request $request, string $id)
