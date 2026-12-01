@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Ubah Asset IT')
-@section('heading', 'Tambah Asset IT')
+@section('heading', 'Ubah Asset IT')
 
 @section('content')
 <div class="card content-card">
