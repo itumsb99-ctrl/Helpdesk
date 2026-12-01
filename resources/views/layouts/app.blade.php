@@ -20,11 +20,36 @@ body{background:var(--uni-bg);color:var(--uni-text)}a{color:var(--bs-link-color)
 .form-control,.form-select{border-color:#cbd7e3;color:var(--uni-text);background-color:#fff}.form-control:focus,.form-select:focus{border-color:var(--uni-teal);box-shadow:0 0 0 .2rem rgba(43,156,145,.18)}.form-check-input:checked{background-color:var(--uni-teal);border-color:var(--uni-teal)}
 .page-link{color:var(--uni-teal-dark)}.active>.page-link,.page-link.active{background-color:var(--uni-teal);border-color:var(--uni-teal)}.dropdown-menu{border-color:var(--uni-border);box-shadow:0 8px 24px rgba(22,39,66,.12)}.dropdown-item:active{background-color:var(--uni-teal)}
 .alert-success{--bs-alert-bg:#e5f3ee;--bs-alert-border-color:#b9dfd2;--bs-alert-color:#205c50}.alert-info{--bs-alert-bg:#e9f1f7;--bs-alert-border-color:#c9d9e7;--bs-alert-color:#294966}.border-primary{border-color:var(--uni-teal)!important}
-@media(max-width:767px){.sidebar{width:100%;min-height:auto}.sidebar .navlinks{display:flex;overflow:auto}.sidebar .navlinks a{white-space:nowrap}.app-shell{display:block!important}}
+@media(max-width:767.98px){
+    .app-shell{display:block!important;overflow-x:hidden}
+    .sidebar{--bs-offcanvas-width:280px;width:280px;min-height:100vh;overflow-y:auto}
+    .sidebar .navlinks{display:block}
+    .sidebar .navlinks a{white-space:normal;padding:12px 14px;margin:4px 0}
+    .main{width:100%;min-width:0;padding:14px!important}
+    .main h4{font-size:1.15rem;line-height:1.4}
+    .main .table-responsive{-webkit-overflow-scrolling:touch}
+    .main .card-body{padding:14px}
+    .main .btn{min-height:38px}
+    .main .form-control,.main .form-select{min-height:44px}
+    .main .dropdown-menu{max-width:calc(100vw - 24px)}
+    .main canvas{max-width:100%}
+}
+@media(max-width:400px){
+    .main{padding:10px!important}
+    .main .stat .card-body{padding:12px}
+    .main .stat .fs-2{font-size:1.5rem!important}
+    .main .badge{white-space:normal}
+}
 </style>
 </head><body>
 @if(auth()->check())
-<div class="d-flex app-shell"><aside class="sidebar p-3">
+<div class="d-flex app-shell">
+<aside class="sidebar offcanvas-md offcanvas-start p-3" tabindex="-1" id="appSidebar" aria-labelledby="appSidebarLabel">
+<div class="offcanvas-header d-md-none px-0 pt-0">
+    <h5 class="offcanvas-title text-white mb-0" id="appSidebarLabel">Menu Helpdesk</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Tutup menu"></button>
+</div>
+<div class="offcanvas-body p-0">
 <div class="d-flex align-items-center gap-2 mb-2"><img src="{{ asset('images/unimedika-logo.png') }}" alt="Logo Rumah Sakit UniMedika" class="brand-logo"><div><div class="brand fs-6">UNIMEDIKA</div><div class="brand-subtitle">IT Helpdesk<br>Setu Bekasi</div></div></div><div class="small text-white-50 mb-4">Rumah Sakit UniMedika Setu Bekasi</div>
 <div class="small text-uppercase text-white-50 mb-2">Menu Utama</div><nav class="navlinks">
 <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard')?'active':'' }}"><i class="bi bi-grid me-2"></i>Dashboard</a>
@@ -38,9 +63,15 @@ body{background:var(--uni-bg);color:var(--uni-text)}a{color:var(--bs-link-color)
 <a href="{{ route('audit-logs.index') }}" class="{{ request()->routeIs('audit-logs.*')?'active':'' }}"><i class="bi bi-clock-history me-2"></i>Riwayat Aktivitas</a>
 @endif</nav><div class="mt-4 pt-3 border-top border-secondary small text-white-50">Login sebagai</div><div class="fw-semibold">{{ auth()->user()->name }}</div><div class="small text-white-50 text-capitalize mb-3">{{ auth()->user()->role }}</div>
 <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn-outline-light btn-sm w-100"><i class="bi bi-box-arrow-right me-2"></i>Keluar</button></form>
+</div>
 </aside><main class="main flex-grow-1 p-3 p-lg-4">
-<div class="d-flex justify-content-between align-items-center mb-4"><div><div class="text-secondary small">Rumah Sakit UniMedika Setu Bekasi · Sistem Layanan Teknologi Informasi</div><h4 class="mb-0 fw-bold">@yield('heading','Dashboard')</h4></div>
-<div class="d-flex align-items-center gap-2"><div class="dropdown"><button class="btn btn-light border position-relative" data-bs-toggle="dropdown" title="Notifikasi"><i class="bi bi-bell"></i>@if(auth()->user()->unreadNotifications()->count())<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger">{{ auth()->user()->unreadNotifications()->count() }}</span>@endif</button>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+<div class="d-flex align-items-center gap-2 min-w-0">
+<button class="btn btn-light border d-md-none flex-shrink-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="Buka menu">
+    <i class="bi bi-list fs-4"></i>
+</button>
+<div><div class="text-secondary small">Rumah Sakit UniMedika Setu Bekasi · Sistem Layanan Teknologi Informasi</div><h4 class="mb-0 fw-bold">@yield('heading','Dashboard')</h4></div></div>
+<div class="d-flex align-items-center gap-2 flex-shrink-0"><div class="dropdown"><button class="btn btn-light border position-relative" data-bs-toggle="dropdown" title="Notifikasi"><i class="bi bi-bell"></i>@if(auth()->user()->unreadNotifications()->count())<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger">{{ auth()->user()->unreadNotifications()->count() }}</span>@endif</button>
 <div class="dropdown-menu dropdown-menu-end p-2 shadow" style="width:min(360px,90vw)"><div class="fw-semibold px-2 py-1">Notifikasi SLA terbaru</div>
 @forelse(auth()->user()->notifications()->latest()->limit(5)->get() as $notification)<a class="dropdown-item rounded py-2 {{ $notification->read_at ? '' : 'bg-light' }}" href="{{ $notification->data['url'] ?? route('dashboard') }}"><div class="fw-semibold small">{{ $notification->data['title'] ?? 'Notifikasi' }}</div><div class="small text-secondary text-wrap">{{ $notification->data['message'] ?? '' }}</div><div class="small text-muted">{{ $notification->created_at->diffForHumans() }}</div></a>
 @empty<div class="small text-secondary px-2 py-3">Belum ada notifikasi.</div>@endforelse</div></div><span class="badge text-bg-light border p-2">{{ now()->translatedFormat('d M Y') }}</span></div></div>
