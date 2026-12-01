@@ -92,9 +92,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Warna berbeda untuk setiap kategori dan lantai.
     const chartPalette = [
-        '#AFC8E8', '#F4C7AB', '#B9D8C2', '#D2C1E8', '#E8BFC8',
-        '#A9D5D8', '#F0DDAA', '#C3C7E8', '#B8DCD2', '#E8C4DD',
-        '#C9D9A8', '#F1CDB8', '#D8C5E8', '#B9D5E8', '#E5C3D5'
+        '#6F9FD2', '#E6A06B', '#75B58A', '#A48ACB', '#D98291',
+        '#5FAFB5', '#D2B15F', '#858FD0', '#65B6A4', '#C982B2',
+        '#91B66A', '#D78B68', '#A58BC5', '#6FAAC7', '#C77F9D'
     ];
     const categoryColors = categoryLabels.map((_, index) => chartPalette[index % chartPalette.length]);
     const floorColors = floorLabels.map((_, index) => chartPalette[(index + 3) % chartPalette.length]);
