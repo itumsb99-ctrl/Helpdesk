@@ -8,6 +8,7 @@
 :root{--uni-navy:#162742;--uni-navy-deep:#102039;--uni-teal:#2b9c91;--uni-teal-dark:#197d77;--uni-bg:#eef3f7;--uni-border:#d5e0e9;--uni-text:#172943;--uni-muted:#657991;--bs-primary:#2b9c91;--bs-primary-rgb:43,156,145;--bs-link-color:#197d77;--bs-link-hover-color:#145f5b;--bs-body-color:var(--uni-text);--bs-body-bg:var(--uni-bg)}
 body{background:var(--uni-bg);color:var(--uni-text)}a{color:var(--bs-link-color)}a:hover{color:var(--bs-link-hover-color)}
 .sidebar{width:270px;min-height:100vh;background:var(--uni-navy);color:#fff;border-right:1px solid rgba(255,255,255,.08)}
+.sidebar .offcanvas-body{color:#fff}
 .sidebar a{display:block;color:#dce6f1;text-decoration:none;padding:11px 14px;border-radius:8px;margin:3px 0;border-left:3px solid transparent;transition:background .15s,color .15s}
 .sidebar a:hover,.sidebar a:focus-visible{background:rgba(255,255,255,.10);color:#fff}
 .sidebar a.active{background:rgba(43,156,145,.20);border-left-color:var(--uni-teal);color:#fff;font-weight:600}
