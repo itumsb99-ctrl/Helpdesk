@@ -90,6 +90,15 @@ document.addEventListener('DOMContentLoaded', function () {
     const floorLabels = @json($floorStats->pluck('floor')->values());
     const floorValues = @json($floorStats->pluck('total')->map(fn ($value) => (int) $value)->values());
 
+    // Warna berbeda untuk setiap kategori dan lantai.
+    const chartPalette = [
+        '#2563EB', '#F97316', '#16A34A', '#9333EA', '#E11D48',
+        '#0891B2', '#CA8A04', '#4F46E5', '#0D9488', '#DB2777',
+        '#65A30D', '#EA580C', '#7C3AED', '#0284C7', '#C026D3'
+    ];
+    const categoryColors = categoryLabels.map((_, index) => chartPalette[index % chartPalette.length]);
+    const floorColors = floorLabels.map((_, index) => chartPalette[(index + 3) % chartPalette.length]);
+
     const commonOptions = {
         responsive: true,
         maintainAspectRatio: false,
@@ -100,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (categoryCanvas) {
         new Chart(categoryCanvas, {
             type: 'bar',
-            data: { labels: categoryLabels, datasets: [{ label: 'Jumlah perangkat', data: categoryValues, borderWidth: 1 }] },
+            data: { labels: categoryLabels, datasets: [{ label: 'Jumlah perangkat', data: categoryValues, backgroundColor: categoryColors, borderColor: categoryColors, borderWidth: 1, borderRadius: 6 }] },
             options: { ...commonOptions, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
         });
     }
@@ -118,7 +127,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (floorCanvas) {
         new Chart(floorCanvas, {
             type: 'bar',
-            data: { labels: floorLabels, datasets: [{ label: 'Jumlah perangkat', data: floorValues, borderWidth: 1 }] },
+            data: { labels: floorLabels, datasets: [{ label: 'Jumlah perangkat', data: floorValues, backgroundColor: floorColors, borderColor: floorColors, borderWidth: 1, borderRadius: 6 }] },
             options: { ...commonOptions, indexAxis: 'y', scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
         });
     }
