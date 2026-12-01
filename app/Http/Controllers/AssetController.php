@@ -9,6 +9,31 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class AssetController extends Controller
 {
+    public function dashboard()
+    {
+        $totalAssets = Asset::count();
+        $totalCategories = Asset::whereNotNull('category')->where('category', '!=', '')->distinct()->count('category');
+        $totalFloors = Asset::whereNotNull('floor')->where('floor', '!=', '')->distinct()->count('floor');
+        $totalEstimatedCost = Asset::sum('estimated_cost');
+
+        $categoryStats = Asset::selectRaw('category, COUNT(*) as total')
+            ->whereNotNull('category')->where('category', '!=', '')
+            ->groupBy('category')->orderByDesc('total')->get();
+
+        $floorStats = Asset::selectRaw('floor, COUNT(*) as total')
+            ->whereNotNull('floor')->where('floor', '!=', '')
+            ->groupBy('floor')->orderBy('floor')->get();
+
+        $conditionStats = Asset::selectRaw('asset_condition, COUNT(*) as total')
+            ->whereNotNull('asset_condition')->where('asset_condition', '!=', '')
+            ->groupBy('asset_condition')->orderByDesc('total')->get();
+
+        return view('assets.dashboard', compact(
+            'totalAssets', 'totalCategories', 'totalFloors', 'totalEstimatedCost',
+            'categoryStats', 'floorStats', 'conditionStats'
+        ));
+    }
+
     public function index(Request $request)
     {
         $query = Asset::query();
