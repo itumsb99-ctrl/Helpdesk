@@ -15,6 +15,9 @@
                 <a href="{{ route('assets.dashboard') }}" class="btn btn-outline-primary btn-sm">
                     <i class="bi bi-bar-chart-line me-1"></i> Dashboard
                 </a>
+                <a href="{{ route('assets.export') }}" class="btn btn-outline-success btn-sm">
+                    <i class="bi bi-file-earmark-arrow-down me-1"></i> Export Excel
+                </a>
                 <a href="{{ route('assets.import.form') }}" class="btn btn-success btn-sm">
                     <i class="bi bi-file-earmark-arrow-up me-1"></i> Import Excel
                 </a>
