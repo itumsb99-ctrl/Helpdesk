@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Exports;
+namespace App\Exports;
 
-use App\\Models\\Asset;
-use Maatwebsite\\Excel\\Concerns\\FromCollection;
-use Maatwebsite\\Excel\\Concerns\\WithHeadings;
-use Maatwebsite\\Excel\\Concerns\\WithMapping;
-use Maatwebsite\\Excel\\Concerns\\ShouldAutoSize;
+use App\Models\Asset;
+use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 
 class AssetsExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize
 {
