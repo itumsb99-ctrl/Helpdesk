@@ -5,9 +5,10 @@ namespace App\Notifications;
 use App\Models\Ticket;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class TicketEventNotification extends Notification
+class TicketEventNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
@@ -15,7 +16,10 @@ class TicketEventNotification extends Notification
         public Ticket $ticket,
         public string $event,
         public array $details = []
-    ) {}
+    ) {
+        // Kirim email setelah respons HTTP dikirim, tanpa memerlukan queue worker terpisah.
+        $this->onConnection('deferred');
+    }
 
     public function via(object $notifiable): array
     {
