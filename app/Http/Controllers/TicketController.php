@@ -83,7 +83,14 @@ class TicketController extends Controller
             return $ticket;
         });
 
-        app(TicketNotificationService::class)->ticketCreated($ticket);
+        // Jalankan pencarian penerima dan dispatch notifikasi setelah respons redirect dikirim.
+        $ticketId = $ticket->id;
+        app()->terminating(function () use ($ticketId) {
+            $createdTicket = Ticket::find($ticketId);
+            if ($createdTicket) {
+                app(TicketNotificationService::class)->ticketCreated($createdTicket);
+            }
+        });
 
         return redirect()->route('tickets.show', $ticket)->with('success', 'Tiket berhasil dibuat: ' . $ticket->ticket_number);
     }
@@ -180,13 +187,26 @@ class TicketController extends Controller
             }
         });
 
-        $notificationService = app(TicketNotificationService::class);
-        if ($old !== $new) {
-            $notificationService->ticketStatusChanged($ticket->fresh(), $request->user(), $old, $new);
-        }
-        if (!empty($data['note'])) {
-            $notificationService->ticketCommentAdded($ticket->fresh(), $request->user(), $data['note']);
-        }
+        // Proses notifikasi setelah respons redirect dikirim agar pengguna tidak menunggu query penerima.
+        $ticketId = $ticket->id;
+        $actorId = $request->user()->id;
+        $note = $data['note'] ?? null;
+        app()->terminating(function () use ($ticketId, $actorId, $old, $new, $note) {
+            $updatedTicket = Ticket::find($ticketId);
+            $actor = User::find($actorId);
+
+            if (!$updatedTicket || !$actor) {
+                return;
+            }
+
+            $notificationService = app(TicketNotificationService::class);
+            if ($old !== $new) {
+                $notificationService->ticketStatusChanged($updatedTicket, $actor, $old, $new);
+            }
+            if (!empty($note)) {
+                $notificationService->ticketCommentAdded($updatedTicket, $actor, $note);
+            }
+        });
 
         return back()->with('success', 'Status tiket berhasil diperbarui.');
     }
