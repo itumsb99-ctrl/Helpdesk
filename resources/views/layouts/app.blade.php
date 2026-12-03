@@ -12,6 +12,7 @@
 <div class="small text-uppercase text-white-50 mb-2">Menu Utama</div><nav class="navlinks">
 <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard')?'active':'' }}"><i class="bi bi-grid me-2"></i>Dashboard</a>
 <a href="{{ route('tickets.index') }}" class="{{ request()->routeIs('tickets.*')?'active':'' }}"><i class="bi bi-ticket-detailed me-2"></i>Tiket</a>
+@if(auth()->user()->role==='admin')<a href="{{ route('monitoring.index') }}" class="{{ request()->routeIs('monitoring.*')?'active':'' }}"><i class="bi bi-hdd-network me-2"></i>Monitoring Server</a>@endif
 @if(auth()->user()->role==='admin')<a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*')?'active':'' }}"><i class="bi bi-people me-2"></i>Pengguna</a>@endif
 @if(auth()->user()->role==='admin')
 <a href="{{ route('categories.index') }}" class="{{ request()->routeIs('categories.*')?'active':'' }}"><i class="bi bi-tags me-2"></i>Kategori</a>
