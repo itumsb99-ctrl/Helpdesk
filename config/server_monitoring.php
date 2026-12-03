@@ -6,9 +6,8 @@ return [
     | Hospital server monitoring targets
     |--------------------------------------------------------------------------
     |
-    | These first checks only verify application HTTP responses or a TCP port.
-    | CPU, memory, disk, and uptime metrics will be added after remote access
-    | methods are configured safely on each operating system.
+    | Availability checks remain separate from resource exporters. TERA does
+    | not have an exporter because administrative access is not available.
     |
     */
 
@@ -47,6 +46,38 @@ return [
             'type' => 'http',
             'url' => 'http://192.168.12.31',
             'service' => 'Aplikasi SIDOKAR',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Resource exporters
+    |--------------------------------------------------------------------------
+    |
+    | Exporter ports are restricted at the host firewall to 192.168.12.22.
+    |
+    */
+
+    'resource_exporters' => [
+        'INACBG' => [
+            'url' => 'http://192.168.12.30:9182/metrics',
+            'platform' => 'windows',
+            'boot_metric' => 'windows_system_boot_time_timestamp',
+        ],
+        'TILAKA' => [
+            'url' => 'http://192.168.12.201:9100/metrics',
+            'platform' => 'linux',
+            'boot_metric' => 'node_boot_time_seconds',
+        ],
+        'AMATI' => [
+            'url' => 'http://192.168.12.77:9182/metrics',
+            'platform' => 'windows',
+            'boot_metric' => 'windows_system_boot_time_timestamp',
+        ],
+        'SIDOKAR' => [
+            'url' => 'http://192.168.12.31:9182/metrics',
+            'platform' => 'windows',
+            'boot_metric' => 'windows_system_boot_time_timestamp',
         ],
     ],
 ];
