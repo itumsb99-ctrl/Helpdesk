@@ -2,13 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\ServerMonitoringLog;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
 class ServerMonitoringService
 {
     /**
-     * Check all configured targets without installing agents on remote hosts.
+     * Check all configured targets and save each result as monitoring history.
      */
     public function checkAll(): array
     {
@@ -79,7 +80,7 @@ class ServerMonitoringService
 
     private function result(array $target, string $status, float $startedAt, array $extra = []): array
     {
-        return array_merge([
+        $result = array_merge([
             'name' => $target['name'],
             'ip' => $target['ip'],
             'service' => $target['service'] ?? 'Layanan',
@@ -87,5 +88,18 @@ class ServerMonitoringService
             'latency_ms' => (int) round((microtime(true) - $startedAt) * 1000),
             'checked_at' => now(),
         ], $extra);
+
+        ServerMonitoringLog::create([
+            'name' => $result['name'],
+            'ip' => $result['ip'],
+            'service' => $result['service'],
+            'status' => $result['status'],
+            'latency_ms' => $result['latency_ms'],
+            'http_status' => $result['http_status'],
+            'detail' => $result['detail'],
+            'checked_at' => $result['checked_at'],
+        ]);
+
+        return $result;
     }
 }
