@@ -10,6 +10,7 @@ use App\Http\Controllers\TicketAttachmentController;
 use App\Http\Controllers\TicketReportController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\UnitController;
+use App\Http\Controllers\ServerMonitoringController;
 
 Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : redirect()->route('login'));
 Route::middleware('guest')->group(function () {
@@ -26,6 +27,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/tickets/{ticket}/comments', [TicketController::class, 'comment'])->name('tickets.comments');
 
     Route::middleware('role:admin')->group(function () {
+        Route::get('/monitoring', ServerMonitoringController::class)->name('monitoring.index');
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
         Route::resource('users', UserController::class)->only(['index','create','store','edit','update']);
         Route::patch('/users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
