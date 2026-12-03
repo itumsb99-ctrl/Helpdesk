@@ -23,7 +23,7 @@ class ServerResourceMonitoringServiceTest extends TestCase
         Cache::store('file')->forget('server_monitoring.cpu.tilaka');
 
         $firstSample = $this->linuxMetrics(100, 50, 20);
-        $secondSample = $this->linuxMetrics(110, 60, 25);
+        $secondSample = $this->linuxMetrics(110, 53, 22);
 
         Http::fake([
             '192.168.12.201:9100/metrics' => Http::sequence()
