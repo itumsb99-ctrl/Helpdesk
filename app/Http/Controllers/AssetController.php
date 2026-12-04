@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exports\AssetsExport;
+use App\Exports\AssetsTemplateExport;
 use App\Imports\AssetsWorkbookImport;
 use App\Models\Asset;
 use Illuminate\Http\Request;
@@ -122,6 +123,11 @@ class AssetController extends Controller
     public function importForm()
     {
         return view('assets.import');
+    }
+
+    public function downloadTemplate()
+    {
+        return Excel::download(new AssetsTemplateExport(), 'template_data_asset_it.xlsx');
     }
 
     public function import(Request $request)
