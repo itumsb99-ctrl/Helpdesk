@@ -171,10 +171,7 @@ class AssetController extends Controller
     {
         $asset = Asset::findOrFail($id);
 
-        $request->merge(['asset_code' => $request->filled('asset_code') ? strtoupper(trim($request->input('asset_code'))) : null]);
-
         $data = $request->validate([
-            'asset_code' => ['nullable', 'string', 'max:50', 'unique:assets,asset_code,' . $asset->id],
             'device_name' => ['required', 'string', 'max:150'],
             'operating_system' => ['nullable', 'string', 'max:100'],
             'category' => ['nullable', 'string', 'max:100'],
