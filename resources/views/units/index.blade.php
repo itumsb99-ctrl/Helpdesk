@@ -7,7 +7,7 @@
         <div><h6 class="fw-bold mb-1">Daftar Unit / Instalasi</h6><div class="small text-secondary">Unit nonaktif tidak tersedia pada formulir tiket baru.</div></div>
         <a href="{{ route('units.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Tambah Unit</a>
     </div>
-    <div class="table-responsive"><table id="units-table" class="table align-middle w-100">
+    <div class="table-responsive"><table id="units-table" class="table align-middle w-100" data-server-side="true">
         <thead><tr><th>Nama Unit</th><th>Deskripsi</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
         <tbody></tbody>
     </table></div>
