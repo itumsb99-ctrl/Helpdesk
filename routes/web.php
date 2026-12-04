@@ -11,6 +11,7 @@ use App\Http\Controllers\TicketReportController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\ServerMonitoringController;
+use App\Http\Controllers\AssetController;
 
 Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : redirect()->route('login'));
 Route::middleware('guest')->group(function () {
@@ -40,6 +41,12 @@ Route::middleware('auth')->group(function () {
         Route::patch('/categories/{category}/toggle', [CategoryController::class, 'toggle'])->name('categories.toggle');
         Route::resource('units', UnitController::class)->except(['show','destroy']);
         Route::patch('/units/{unit}/toggle', [UnitController::class, 'toggle'])->name('units.toggle');
+        Route::get('/assets/dashboard', [AssetController::class, 'dashboard'])->name('assets.dashboard');
+        Route::get('/assets/export', [AssetController::class, 'export'])->name('assets.export');
+        Route::get('/assets/import', [AssetController::class, 'importForm'])->name('assets.import.form');
+        Route::get('/assets/import/template', [AssetController::class, 'downloadTemplate'])->name('assets.import.template');
+        Route::post('/assets/import', [AssetController::class, 'import'])->name('assets.import.store');
+        Route::resource('assets', AssetController::class)->except(['show']);
         Route::prefix('reports/tickets')->name('reports.tickets.')->group(function () {
             Route::get('/', [TicketReportController::class, 'index'])->name('index');
             Route::get('/excel', [TicketReportController::class, 'excel'])->name('excel');

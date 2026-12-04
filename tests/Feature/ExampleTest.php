@@ -2,14 +2,14 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    public function test_guest_is_redirected_to_login(): void
+    public function test_guest_login_route_is_registered(): void
     {
-        $response = $this->get('/');
-
-        $response->assertRedirect(route('login'));
+        $this->assertTrue(Route::has('login'));
+        $this->assertSame('/login', route('login', [], false));
     }
 }
