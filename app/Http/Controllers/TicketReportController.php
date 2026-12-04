@@ -9,6 +9,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Facades\Excel;
+use Yajra\DataTables\Facades\DataTables;
 
 class TicketReportController extends Controller
 {
@@ -19,6 +20,31 @@ class TicketReportController extends Controller
     {
         $filters = $this->validatedFilters($request);
         $query = $this->ticketQuery($filters);
+
+        if ($request->ajax()) {
+            return DataTables::eloquent($query)
+                ->editColumn('created_at', fn (Ticket $ticket) => $ticket->created_at?->format('d/m/Y H:i') ?? '-')
+                ->addColumn('category_name', fn (Ticket $ticket) => $ticket->category?->name ?? '-')
+                ->editColumn('priority', fn (Ticket $ticket) => strtoupper($ticket->priority))
+                ->editColumn('status', fn (Ticket $ticket) => ucfirst(str_replace('_', ' ', $ticket->status)))
+                ->addColumn('technician_name', fn (Ticket $ticket) => $ticket->technician?->name ?? 'Belum ditugaskan')
+                ->addColumn('response_sla', function (Ticket $ticket) {
+                    if (!$ticket->response_due_at) return '-';
+                    if (!$ticket->first_response_at) return '<span class="badge text-bg-warning">Belum respons</span>';
+                    $met = $ticket->first_response_at->lessThanOrEqualTo($ticket->response_due_at);
+                    return '<span class="badge text-bg-' . ($met ? 'success' : 'danger') . '">' . ($met ? 'Tercapai' : 'Terlambat') . '</span>';
+                })
+                ->addColumn('resolution_sla', function (Ticket $ticket) {
+                    $completedAt = $ticket->resolved_at ?? $ticket->closed_at;
+                    if (!$ticket->resolution_due_at) return '-';
+                    if (!$completedAt) return '<span class="badge text-bg-warning">Belum selesai</span>';
+                    $met = $completedAt->lessThanOrEqualTo($ticket->resolution_due_at);
+                    return '<span class="badge text-bg-' . ($met ? 'success' : 'danger') . '">' . ($met ? 'Tercapai' : 'Terlambat') . '</span>';
+                })
+                ->rawColumns(['response_sla', 'resolution_sla'])
+                ->toJson();
+        }
+
         $allTickets = (clone $query)->get();
 
         return view('reports.tickets.index', [
