@@ -31,24 +31,43 @@
 </div>
 
 <div class="card content-card"><div class="card-body">
-    <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0">Rincian Tiket</h5><span class="small text-secondary">{{ $tickets->total() }} data</span></div>
-    <div class="table-responsive"><table class="table table-hover align-middle">
+    <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0">Rincian Tiket</h5><span class="small text-secondary">Pencarian dan pagination diproses server</span></div>
+    <div class="table-responsive"><table id="ticket-report-table" data-server-side="true" class="table table-hover align-middle w-100">
         <thead><tr><th>No. Tiket</th><th>Tanggal</th><th>Judul</th><th>Unit</th><th>Kategori</th><th>Prioritas</th><th>Status</th><th>Teknisi</th><th>SLA Respons</th><th>SLA Penyelesaian</th></tr></thead>
-        <tbody>
-        @forelse($tickets as $ticket)
-            @php
-                $responseOk = $ticket->first_response_at && $ticket->response_due_at && $ticket->first_response_at->lessThanOrEqualTo($ticket->response_due_at);
-                $completedAt = $ticket->resolved_at ?? $ticket->closed_at;
-                $resolutionOk = $completedAt && $ticket->resolution_due_at && $completedAt->lessThanOrEqualTo($ticket->resolution_due_at);
-            @endphp
-            <tr>
-                <td class="fw-semibold">{{ $ticket->ticket_number }}</td><td class="text-nowrap">{{ $ticket->created_at->format('d/m/Y H:i') }}</td><td>{{ $ticket->title }}</td><td>{{ $ticket->unit }}</td><td>{{ $ticket->category?->name ?? '-' }}</td><td><span class="text-uppercase">{{ $ticket->priority }}</span></td><td>{{ ucfirst(str_replace('_',' ',$ticket->status)) }}</td><td>{{ $ticket->technician?->name ?? 'Belum ditugaskan' }}</td>
-                <td>@if(!$ticket->response_due_at)<span class="text-secondary">-</span>@elseif(!$ticket->first_response_at)<span class="badge text-bg-warning">Belum respons</span>@elseif($responseOk)<span class="badge text-bg-success">Tercapai</span>@else<span class="badge text-bg-danger">Terlambat</span>@endif</td>
-                <td>@if(!$ticket->resolution_due_at)<span class="text-secondary">-</span>@elseif(!$completedAt)<span class="badge text-bg-warning">Belum selesai</span>@elseif($resolutionOk)<span class="badge text-bg-success">Tercapai</span>@else<span class="badge text-bg-danger">Terlambat</span>@endif</td>
-            </tr>
-        @empty<tr><td colspan="10" class="text-center text-secondary py-4">Tidak ada tiket untuk filter yang dipilih.</td></tr>@endforelse
-        </tbody>
+        <tbody></tbody>
     </table></div>
-    {{ $tickets->links() }}
 </div></div>
 @endsection
+
+@push('scripts')
+<script>
+$(function () {
+    $('#ticket-report-table').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: { url: @json(route('reports.tickets.index')), data: function (d) {
+            d.start_date = @json($filters['start_date'] ?? '');
+            d.end_date = @json($filters['end_date'] ?? '');
+            d.unit = @json($filters['unit'] ?? '');
+            d.status = @json($filters['status'] ?? '');
+            d.priority = @json($filters['priority'] ?? '');
+            d.technician_id = @json($filters['technician_id'] ?? '');
+        }},
+        columns: [
+            { data: 'ticket_number', name: 'ticket_number' },
+            { data: 'created_at', name: 'created_at' },
+            { data: 'title', name: 'title' },
+            { data: 'unit', name: 'unit' },
+            { data: 'category_name', name: 'category.name' },
+            { data: 'priority', name: 'priority' },
+            { data: 'status', name: 'status' },
+            { data: 'technician_name', name: 'technician.name' },
+            { data: 'response_sla', name: 'response_sla', searchable: false, orderable: false },
+            { data: 'resolution_sla', name: 'resolution_sla', searchable: false, orderable: false }
+        ],
+        order: [[1, 'desc']]
+    });
+});
+</script>
+</script>
+@endpush
