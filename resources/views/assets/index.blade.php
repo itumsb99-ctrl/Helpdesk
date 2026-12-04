@@ -96,7 +96,7 @@
             <table class="table table-hover table-bordered align-middle">
                 <thead>
                     <tr>
-                        <th>No</th><th>Device Name</th><th>Operation System</th><th>Category</th>
+                        <th>No</th><th>Kode Aset</th><th>Device Name</th><th>Operation System</th><th>Category</th>
                         <th>Department</th><th>Floor</th><th>Location</th><th>Merk</th><th>Processor</th>
                         <th>RAM</th><th>Storage</th><th>IP Address</th><th>Kondisi</th><th>Catatan</th>
                         <th>Rekomendasi</th><th>Rencana Penggantian</th><th>Estimasi Biaya</th><th>Aksi</th>
@@ -106,6 +106,7 @@
                     @forelse($assets as $index => $asset)
                         <tr>
                             <td>{{ $assets->firstItem() + $index }}</td>
+                            <td class="text-nowrap fw-semibold">{{ $asset->asset_code }}</td>
                             <td class="fw-semibold">{{ $asset->device_name }}</td>
                             <td>{{ $asset->operating_system ?: '-' }}</td>
                             <td>{{ $asset->category ?: '-' }}</td>
@@ -133,7 +134,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="18" class="text-center text-secondary py-4">Belum ada data aset IT.</td></tr>
+                        <tr><td colspan="19" class="text-center text-secondary py-4">Belum ada data aset IT.</td></tr>
                     @endforelse
                 </tbody>
             </table>
