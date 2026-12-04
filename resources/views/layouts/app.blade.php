@@ -156,6 +156,17 @@ body{overflow-x:hidden}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     if (!window.jQuery || !jQuery.fn.DataTable) return;
+    jQuery.extend(true, jQuery.fn.dataTable.defaults, {
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+        language: {
+            decimal: ",", emptyTable: "Tidak ada data tersedia", info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+            infoEmpty: "Menampilkan 0 sampai 0 dari 0 data", infoFiltered: "(disaring dari _MAX_ total data)",
+            lengthMenu: "Tampilkan _MENU_ data", loadingRecords: "Memuat...", processing: "Memproses...",
+            search: "Cari:", zeroRecords: "Data tidak ditemukan",
+            paginate: { first: "Pertama", last: "Terakhir", next: "Berikutnya", previous: "Sebelumnya" }
+        }
+    });
     jQuery("main.main table").each(function () {
         const table = jQuery(this);
         if (table.find("thead th").length === 0 || table.closest(".dataTables_wrapper").length || table.is("[data-server-side=\"true\"]")) return;
