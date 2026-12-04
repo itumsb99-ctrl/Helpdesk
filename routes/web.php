@@ -44,6 +44,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/assets/dashboard', [AssetController::class, 'dashboard'])->name('assets.dashboard');
         Route::get('/assets/export', [AssetController::class, 'export'])->name('assets.export');
         Route::get('/assets/import', [AssetController::class, 'importForm'])->name('assets.import.form');
+        Route::get('/assets/import/template', [AssetController::class, 'downloadTemplate'])->name('assets.import.template');
         Route::post('/assets/import', [AssetController::class, 'import'])->name('assets.import.store');
         Route::resource('assets', AssetController::class)->except(['show']);
         Route::prefix('reports/tickets')->name('reports.tickets.')->group(function () {
