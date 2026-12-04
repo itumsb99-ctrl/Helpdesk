@@ -29,8 +29,9 @@
             <div class="row g-3">
                 <div class="col-md-6">
                     <label for="asset_code" class="form-label">Kode Aset *</label>
-                    <input type="text" id="asset_code" name="asset_code" class="form-control"
-                           maxlength="50" value="{{ old('asset_code', $asset->asset_code) }}" required>
+                    <input type="text" id="asset_code" class="form-control"
+                           value="{{ $asset->asset_code }}" readonly>
+                    <div class="form-text">Kode aset bersifat tetap dan tidak dapat diubah setelah dibuat.</div>
                 </div>
 
                 <div class="col-md-6">
