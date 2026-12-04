@@ -13,19 +13,44 @@ use App\Services\TicketNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Yajra\DataTables\Facades\DataTables;
 
 class TicketController extends Controller
 {
     public function index(Request $request)
     {
         $user = $request->user();
-        $query = Ticket::with(['category','requester','technician'])->latest();
-        if ($user->role === 'pegawai') $query->where('user_id',$user->id);
-        if ($user->role === 'teknisi') $query->where('technician_id',$user->id);
-        if ($request->filled('q')) $query->where(fn($q)=>$q->where('ticket_number','like','%'.$request->q.'%')->orWhere('title','like','%'.$request->q.'%'));
-        if ($request->filled('status')) $query->where('status',$request->status);
-        if ($request->filled('priority')) $query->where('priority',$request->priority);
-        return view('tickets.index',['tickets'=>$query->paginate(15)->withQueryString()]);
+        $query = Ticket::with(['category', 'requester', 'technician'])->latest();
+
+        if ($user->role === 'pegawai') $query->where('user_id', $user->id);
+        if ($user->role === 'teknisi') $query->where('technician_id', $user->id);
+        if ($request->filled('q')) {
+            $term = $request->string('q')->toString();
+            $query->where(fn ($q) => $q->where('ticket_number', 'like', "%{$term}%")
+                ->orWhere('title', 'like', "%{$term}%"));
+        }
+        if ($request->filled('status')) $query->where('status', $request->status);
+        if ($request->filled('priority')) $query->where('priority', $request->priority);
+
+        if ($request->ajax()) {
+            return DataTables::eloquent($query)
+                ->addColumn('requester_name', fn (Ticket $ticket) => $ticket->requester?->name ?? '-')
+                ->addColumn('technician_name', fn (Ticket $ticket) => $ticket->technician?->name ?? 'Belum ditugaskan')
+                ->editColumn('priority', fn (Ticket $ticket) => strtoupper($ticket->priority))
+                ->editColumn('status', fn (Ticket $ticket) => ucfirst(str_replace('_', ' ', $ticket->status)))
+                ->addColumn('sla', function (Ticket $ticket) {
+                    $late = $ticket->isOverdue();
+
+                    return '<span class="badge text-bg-' . ($late ? 'danger' : 'success') . '">'
+                        . ($late ? 'Terlambat' : 'Dalam batas') . '</span>';
+                })
+                ->addColumn('actions', fn (Ticket $ticket) => '<a href="' . route('tickets.show', $ticket)
+                    . '" class="btn btn-sm btn-outline-primary">Detail</a>')
+                ->rawColumns(['sla', 'actions'])
+                ->toJson();
+        }
+
+        return view('tickets.index');
     }
 
     public function create()
@@ -45,15 +70,11 @@ class TicketController extends Controller
         ]);
 
         $selectedUnit = Unit::where('is_active', true)->find($data['unit_id']);
-        if (!$selectedUnit) {
-            return back()->withInput()->withErrors(['unit_id' => 'Unit tidak tersedia atau sudah dinonaktifkan.']);
-        }
+        if (!$selectedUnit) return back()->withInput()->withErrors(['unit_id' => 'Unit tidak tersedia atau sudah dinonaktifkan.']);
         $data['unit'] = $selectedUnit->name;
 
         $sla = SlaSetting::where('priority', $data['priority'])->where('is_active', true)->first();
-        if (!$sla) {
-            return back()->withInput()->withErrors(['priority' => 'Pengaturan SLA untuk prioritas ini belum aktif. Hubungi Admin IT.']);
-        }
+        if (!$sla) return back()->withInput()->withErrors(['priority' => 'Pengaturan SLA untuk prioritas ini belum aktif. Hubungi Admin IT.']);
 
         $ticket = DB::transaction(function () use ($data, $request, $sla) {
             $now = now();
@@ -64,13 +85,7 @@ class TicketController extends Controller
                 'response_due_at' => $now->copy()->addMinutes($sla->response_minutes),
                 'resolution_due_at' => $now->copy()->addMinutes($sla->resolution_minutes),
             ]);
-
-            TicketHistory::create([
-                'ticket_id' => $ticket->id,
-                'user_id' => $request->user()->id,
-                'event' => 'created',
-                'new_value' => 'Tiket dibuat',
-            ]);
+            TicketHistory::create(['ticket_id' => $ticket->id, 'user_id' => $request->user()->id, 'event' => 'created', 'new_value' => 'Tiket dibuat']);
 
             return $ticket;
         });
@@ -101,23 +116,8 @@ class TicketController extends Controller
 
         DB::transaction(function () use ($ticket, $tech, $oldTechnician, $oldStatus, $request) {
             $ticket->update(['technician_id'=>$tech->id,'status'=>'assigned']);
-            TicketHistory::create([
-                'ticket_id' => $ticket->id,
-                'user_id' => $request->user()->id,
-                'event' => 'assigned',
-                'old_value' => $oldTechnician?->name ?? 'Belum ditugaskan',
-                'new_value' => $tech->name,
-            ]);
-
-            if ($oldStatus !== 'assigned') {
-                TicketHistory::create([
-                    'ticket_id' => $ticket->id,
-                    'user_id' => $request->user()->id,
-                    'event' => 'status',
-                    'old_value' => $oldStatus,
-                    'new_value' => 'assigned',
-                ]);
-            }
+            TicketHistory::create(['ticket_id'=>$ticket->id,'user_id'=>$request->user()->id,'event'=>'assigned','old_value'=>$oldTechnician?->name ?? 'Belum ditugaskan','new_value'=>$tech->name]);
+            if ($oldStatus !== 'assigned') TicketHistory::create(['ticket_id'=>$ticket->id,'user_id'=>$request->user()->id,'event'=>'status','old_value'=>$oldStatus,'new_value'=>'assigned']);
         });
 
         app(TicketNotificationService::class)->ticketAssigned($ticket->fresh(), $tech);
@@ -127,58 +127,28 @@ class TicketController extends Controller
 
     public function updateStatus(Request $request, Ticket $ticket)
     {
-        $data = $request->validate([
-            'status' => ['required', 'in:assigned,in_progress,pending,resolved,closed'],
-            'note' => ['nullable', 'string', 'max:5000'],
-        ]);
-
-        if ($request->user()->role === 'teknisi' && $ticket->technician_id !== $request->user()->id) {
-            abort(403);
-        }
+        $data = $request->validate(['status' => ['required', 'in:assigned,in_progress,pending,resolved,closed'], 'note' => ['nullable', 'string', 'max:5000']]);
+        if ($request->user()->role === 'teknisi' && $ticket->technician_id !== $request->user()->id) abort(403);
 
         $old = $ticket->status;
         $new = $data['status'];
         $updates = ['status' => $new];
-
         if ($new === 'resolved' && !$ticket->resolved_at) $updates['resolved_at'] = now();
         if ($new === 'closed' && !$ticket->closed_at) $updates['closed_at'] = now();
         if ($request->user()->role === 'teknisi' && !$ticket->first_response_at) $updates['first_response_at'] = now();
 
         DB::transaction(function () use ($ticket, $request, $updates, $old, $new, $data) {
             $ticket->update($updates);
-
-            if ($old !== $new) {
-                TicketHistory::create([
-                    'ticket_id' => $ticket->id,
-                    'user_id' => $request->user()->id,
-                    'event' => 'status',
-                    'old_value' => $old,
-                    'new_value' => $new,
-                ]);
-            }
-
+            if ($old !== $new) TicketHistory::create(['ticket_id' => $ticket->id, 'user_id' => $request->user()->id, 'event' => 'status', 'old_value' => $old, 'new_value' => $new]);
             if (!empty($data['note'])) {
-                TicketComment::create([
-                    'ticket_id' => $ticket->id,
-                    'user_id' => $request->user()->id,
-                    'body' => $data['note'],
-                ]);
-                TicketHistory::create([
-                    'ticket_id' => $ticket->id,
-                    'user_id' => $request->user()->id,
-                    'event' => 'comment',
-                    'new_value' => 'Catatan tindakan ditambahkan',
-                ]);
+                TicketComment::create(['ticket_id' => $ticket->id, 'user_id' => $request->user()->id, 'body' => $data['note']]);
+                TicketHistory::create(['ticket_id' => $ticket->id, 'user_id' => $request->user()->id, 'event' => 'comment', 'new_value' => 'Catatan tindakan ditambahkan']);
             }
         });
 
         $notificationService = app(TicketNotificationService::class);
-        if ($old !== $new) {
-            $notificationService->ticketStatusChanged($ticket->fresh(), $request->user(), $old, $new);
-        }
-        if (!empty($data['note'])) {
-            $notificationService->ticketCommentAdded($ticket->fresh(), $request->user(), $data['note']);
-        }
+        if ($old !== $new) $notificationService->ticketStatusChanged($ticket->fresh(), $request->user(), $old, $new);
+        if (!empty($data['note'])) $notificationService->ticketCommentAdded($ticket->fresh(), $request->user(), $data['note']);
 
         return back()->with('success', 'Status tiket berhasil diperbarui.');
     }
@@ -187,26 +157,11 @@ class TicketController extends Controller
     {
         $this->authorizeTicket($ticket);
         $data = $request->validate(['body' => ['required', 'string', 'max:5000']]);
-
         DB::transaction(function () use ($request, $ticket, $data) {
-            TicketComment::create([
-                'ticket_id' => $ticket->id,
-                'user_id' => $request->user()->id,
-                'body' => $data['body'],
-            ]);
-
-            if ($request->user()->role === 'teknisi' && !$ticket->first_response_at) {
-                $ticket->update(['first_response_at' => now()]);
-            }
-
-            TicketHistory::create([
-                'ticket_id' => $ticket->id,
-                'user_id' => $request->user()->id,
-                'event' => 'comment',
-                'new_value' => 'Komentar ditambahkan',
-            ]);
+            TicketComment::create(['ticket_id' => $ticket->id, 'user_id' => $request->user()->id, 'body' => $data['body']]);
+            if ($request->user()->role === 'teknisi' && !$ticket->first_response_at) $ticket->update(['first_response_at' => now()]);
+            TicketHistory::create(['ticket_id' => $ticket->id, 'user_id' => $request->user()->id, 'event' => 'comment', 'new_value' => 'Komentar ditambahkan']);
         });
-
         app(TicketNotificationService::class)->ticketCommentAdded($ticket->fresh(), $request->user(), $data['body']);
 
         return back()->with('success', 'Catatan berhasil ditambahkan.');
