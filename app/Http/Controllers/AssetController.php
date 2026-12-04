@@ -44,7 +44,8 @@ class AssetController extends Controller
             $search = $request->search;
 
             $query->where(function ($q) use ($search) {
-                $q->where('device_name', 'like', "%{$search}%")
+                $q->where('asset_code', 'like', "%{$search}%")
+                    ->orWhere('device_name', 'like', "%{$search}%")
                     ->orWhere('brand', 'like', "%{$search}%")
                     ->orWhere('processor', 'like', "%{$search}%")
                     ->orWhere('ip_address', 'like', "%{$search}%");
@@ -89,7 +90,10 @@ class AssetController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge(['asset_code' => $request->filled('asset_code') ? strtoupper(trim($request->input('asset_code'))) : null]);
+
         $data = $request->validate([
+            'asset_code' => ['nullable', 'string', 'max:50', 'unique:assets,asset_code'],
             'device_name' => ['required', 'string', 'max:150'],
             'operating_system' => ['nullable', 'string', 'max:100'],
             'category' => ['nullable', 'string', 'max:100'],
@@ -167,7 +171,10 @@ class AssetController extends Controller
     {
         $asset = Asset::findOrFail($id);
 
+        $request->merge(['asset_code' => $request->filled('asset_code') ? strtoupper(trim($request->input('asset_code'))) : null]);
+
         $data = $request->validate([
+            'asset_code' => ['nullable', 'string', 'max:50', 'unique:assets,asset_code,' . $asset->id],
             'device_name' => ['required', 'string', 'max:150'],
             'operating_system' => ['nullable', 'string', 'max:100'],
             'category' => ['nullable', 'string', 'max:100'],
