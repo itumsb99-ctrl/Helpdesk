@@ -20,7 +20,12 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware('auth')->group(function () {
-    Route::post('/notifications/mark-as-read', function (\\Illuminate\\Http\\Request $request) {\n        $request->user()->unreadNotifications()->update(['read_at' => now()]);\n\n        return response()->json(['unread_count' => 0]);\n    })->name('notifications.mark-as-read');\n\n    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::post('/notifications/mark-as-read', function (\Illuminate\Http\Request $request) {
+        $request->user()->unreadNotifications()->update(['read_at' => now()]);
+
+        return response()->json(['unread_count' => 0]);
+    })->name('notifications.mark-as-read');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::resource('tickets', TicketController::class)->only(['index','create','store','show']);
     Route::post('/tickets/{ticket}/assign', [TicketController::class, 'assign'])->middleware('role:admin')->name('tickets.assign');
     Route::post('/tickets/{ticket}/status', [TicketController::class, 'updateStatus'])->middleware('role:admin,teknisi')->name('tickets.status');
