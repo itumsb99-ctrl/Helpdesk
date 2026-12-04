@@ -7,26 +7,27 @@
         <div><h6 class="fw-bold mb-1">Daftar Unit / Instalasi</h6><div class="small text-secondary">Unit nonaktif tidak tersedia pada formulir tiket baru.</div></div>
         <a href="{{ route('units.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Tambah Unit</a>
     </div>
-    <div class="table-responsive"><table class="table align-middle">
+    <div class="table-responsive"><table id="units-table" class="table align-middle w-100" data-server-side="true">
         <thead><tr><th>Nama Unit</th><th>Deskripsi</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
-        <tbody>
-        @forelse($units as $unit)
-            <tr>
-                <td class="fw-semibold">{{ $unit->name }}</td>
-                <td>{{ $unit->description ?: '-' }}</td>
-                <td><span class="badge {{ $unit->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $unit->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
-                <td class="text-end text-nowrap">
-                    <a href="{{ route('units.edit', $unit) }}" class="btn btn-outline-primary btn-sm">Ubah</a>
-                    <form method="POST" action="{{ route('units.toggle', $unit) }}" class="d-inline">@csrf @method('PATCH')
-                        <button class="btn btn-outline-{{ $unit->is_active ? 'danger' : 'success' }} btn-sm" onclick="return confirm('Ubah status unit ini?')">{{ $unit->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
-                    </form>
-                </td>
-            </tr>
-        @empty
-            <tr><td colspan="4" class="text-center text-secondary py-4">Belum ada unit.</td></tr>
-        @endforelse
-        </tbody>
+        <tbody></tbody>
     </table></div>
-    {{ $units->links() }}
 </div></div>
 @endsection
+@push('scripts')
+<script>
+$(function () {
+    $('#units-table').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: @json(route('units.index')),
+        columns: [
+            { data: 'name', name: 'name' },
+            { data: 'description', name: 'description', defaultContent: '-' },
+            { data: 'status', name: 'is_active', searchable: false, orderable: true },
+            { data: 'actions', name: 'actions', searchable: false, orderable: false }
+        ],
+        order: [[0, 'asc']]
+    });
+});
+</script>
+@endpush

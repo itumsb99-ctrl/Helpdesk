@@ -8,6 +8,7 @@ use App\Imports\AssetsWorkbookImport;
 use App\Models\Asset;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
+use Yajra\DataTables\Facades\DataTables;
 
 class AssetController extends Controller
 {
@@ -41,8 +42,7 @@ class AssetController extends Controller
         $query = Asset::query();
 
         if ($request->filled('search')) {
-            $search = $request->search;
-
+            $search = $request->string('search')->toString();
             $query->where(function ($q) use ($search) {
                 $q->where('asset_code', 'like', "%{$search}%")
                     ->orWhere('device_name', 'like', "%{$search}%")
@@ -53,27 +53,33 @@ class AssetController extends Controller
         }
 
         foreach (['category', 'department', 'floor', 'location', 'asset_condition'] as $filter) {
-            if ($request->filled($filter)) {
-                $query->where($filter, $request->input($filter));
-            }
+            if ($request->filled($filter)) $query->where($filter, $request->input($filter));
         }
 
-        $assets = $query->orderBy('device_name')->paginate(15)->withQueryString();
+        if ($request->ajax()) {
+            return DataTables::eloquent($query)
+                ->addIndexColumn()
+                ->editColumn('replacement_plan', fn (Asset $asset) => $asset->replacement_plan ? $asset->replacement_plan_display : '-')
+                ->editColumn('estimated_cost', fn (Asset $asset) => $asset->estimated_cost !== null
+                    ? 'Rp ' . number_format((float) $asset->estimated_cost, 0, ',', '.') : '-')
+                ->addColumn('actions', function (Asset $asset) {
+                    return '<div class="text-nowrap">'
+                        . '<a href="' . route('assets.edit', $asset) . '" class="btn btn-outline-primary btn-sm">Ubah</a> '
+                        . '<form method="POST" action="' . route('assets.destroy', $asset) . '" class="d-inline" onsubmit="return confirm(\'Yakin ingin menghapus data aset ini?\')">'
+                        . csrf_field() . method_field('DELETE')
+                        . '<button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button></form></div>';
+                })
+                ->rawColumns(['actions'])
+                ->toJson();
+        }
 
-        $categories = Asset::whereNotNull('category')->where('category', '!=', '')
-            ->distinct()->orderBy('category')->pluck('category');
-        $departments = Asset::whereNotNull('department')->where('department', '!=', '')
-            ->distinct()->orderBy('department')->pluck('department');
-        $floors = Asset::whereNotNull('floor')->where('floor', '!=', '')
-            ->distinct()->orderBy('floor')->pluck('floor');
-        $locations = Asset::whereNotNull('location')->where('location', '!=', '')
-            ->distinct()->orderBy('location')->pluck('location');
-        $conditions = Asset::whereNotNull('asset_condition')->where('asset_condition', '!=', '')
-            ->distinct()->orderBy('asset_condition')->pluck('asset_condition');
+        $categories = Asset::whereNotNull('category')->where('category', '!=', '')->distinct()->orderBy('category')->pluck('category');
+        $departments = Asset::whereNotNull('department')->where('department', '!=', '')->distinct()->orderBy('department')->pluck('department');
+        $floors = Asset::whereNotNull('floor')->where('floor', '!=', '')->distinct()->orderBy('floor')->pluck('floor');
+        $locations = Asset::whereNotNull('location')->where('location', '!=', '')->distinct()->orderBy('location')->pluck('location');
+        $conditions = Asset::whereNotNull('asset_condition')->where('asset_condition', '!=', '')->distinct()->orderBy('asset_condition')->pluck('asset_condition');
 
-        return view('assets.index', compact(
-            'assets', 'categories', 'departments', 'floors', 'locations', 'conditions'
-        ));
+        return view('assets.index', compact('categories', 'departments', 'floors', 'locations', 'conditions'));
     }
 
     public function create()

@@ -87,13 +87,8 @@
             </div>
         </form>
 
-        <div class="small text-secondary mb-2">
-            Menampilkan {{ $assets->firstItem() ?? 0 }} - {{ $assets->lastItem() ?? 0 }}
-            dari {{ $assets->total() }} perangkat
-        </div>
-
         <div class="table-responsive">
-            <table class="table table-hover table-bordered align-middle">
+            <table id="assets-table" data-server-side="true" class="table table-hover table-bordered align-middle w-100">
                 <thead>
                     <tr>
                         <th>No</th><th>Kode Aset</th><th>Device Name</th><th>Operation System</th><th>Category</th>
@@ -102,44 +97,51 @@
                         <th>Rekomendasi</th><th>Rencana Penggantian</th><th>Estimasi Biaya</th><th>Aksi</th>
                     </tr>
                 </thead>
-                <tbody>
-                    @forelse($assets as $index => $asset)
-                        <tr>
-                            <td>{{ $assets->firstItem() + $index }}</td>
-                            <td class="text-nowrap fw-semibold">{{ $asset->asset_code }}</td>
-                            <td class="fw-semibold">{{ $asset->device_name }}</td>
-                            <td>{{ $asset->operating_system ?: '-' }}</td>
-                            <td>{{ $asset->category ?: '-' }}</td>
-                            <td>{{ $asset->department ?: '-' }}</td>
-                            <td>{{ $asset->floor ?: '-' }}</td>
-                            <td>{{ $asset->location ?: '-' }}</td>
-                            <td>{{ $asset->brand ?: '-' }}</td>
-                            <td>{{ $asset->processor ?: '-' }}</td>
-                            <td>{{ $asset->ram ?: '-' }}</td>
-                            <td>{{ $asset->storage ?: '-' }}</td>
-                            <td>{{ $asset->ip_address ?: '-' }}</td>
-                            <td>{{ $asset->asset_condition ?: '-' }}</td>
-                            <td>{{ $asset->notes ?: '-' }}</td>
-                            <td>{{ $asset->recommendation ?: '-' }}</td>
-                            <td>{{ $asset->replacement_plan ? $asset->replacement_plan_display : '-' }}</td>
-                            <td>{{ $asset->estimated_cost !== null ? 'Rp ' . number_format((float) $asset->estimated_cost, 0, ',', '.') : '-' }}</td>
-                            <td class="text-nowrap">
-                                <a href="{{ route('assets.edit', $asset) }}" class="btn btn-outline-primary btn-sm">Ubah</a>
-                                <form method="POST" action="{{ route('assets.destroy', $asset) }}" class="d-inline"
-                                      onsubmit="return confirm('Yakin ingin menghapus data aset ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="19" class="text-center text-secondary py-4">Belum ada data aset IT.</td></tr>
-                    @endforelse
-                </tbody>
+                <tbody></tbody>
             </table>
         </div>
-        {{ $assets->links() }}
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+$(function () {
+    $('#assets-table').DataTable({
+        processing: true,
+        serverSide: true,
+        scrollX: true,
+        ajax: { url: @json(route('assets.index')), data: function (d) {
+            d.search = @json(request('search'));
+            d.category = @json(request('category'));
+            d.department = @json(request('department'));
+            d.floor = @json(request('floor'));
+            d.location = @json(request('location'));
+            d.asset_condition = @json(request('asset_condition'));
+        }},
+        columns: [
+            { data: 'DT_RowIndex', name: 'id', searchable: false, orderable: false },
+            { data: 'asset_code', name: 'asset_code' },
+            { data: 'device_name', name: 'device_name' },
+            { data: 'operating_system', name: 'operating_system', defaultContent: '-' },
+            { data: 'category', name: 'category', defaultContent: '-' },
+            { data: 'department', name: 'department', defaultContent: '-' },
+            { data: 'floor', name: 'floor', defaultContent: '-' },
+            { data: 'location', name: 'location', defaultContent: '-' },
+            { data: 'brand', name: 'brand', defaultContent: '-' },
+            { data: 'processor', name: 'processor', defaultContent: '-' },
+            { data: 'ram', name: 'ram', defaultContent: '-' },
+            { data: 'storage', name: 'storage', defaultContent: '-' },
+            { data: 'ip_address', name: 'ip_address', defaultContent: '-' },
+            { data: 'asset_condition', name: 'asset_condition', defaultContent: '-' },
+            { data: 'notes', name: 'notes', defaultContent: '-' },
+            { data: 'recommendation', name: 'recommendation', defaultContent: '-' },
+            { data: 'replacement_plan', name: 'replacement_plan', defaultContent: '-' },
+            { data: 'estimated_cost', name: 'estimated_cost', searchable: false },
+            { data: 'actions', name: 'actions', searchable: false, orderable: false }
+        ],
+        order: [[2, 'asc']]
+    });
+});
+</script>
+@endpush
