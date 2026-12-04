@@ -5,14 +5,38 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Yajra\DataTables\Facades\DataTables;
 
 class CategoryController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('categories.index', [
-            'categories' => Category::orderBy('name')->paginate(15),
-        ]);
+        if ($request->ajax()) {
+            return DataTables::eloquent(Category::query())
+                ->addColumn('status', function (Category $category) {
+                    $class = $category->is_active ? 'success' : 'secondary';
+                    $label = $category->is_active ? 'Aktif' : 'Nonaktif';
+
+                    return '<span class="badge text-bg-' . $class . '">' . $label . '</span>';
+                })
+                ->addColumn('actions', function (Category $category) {
+                    $editUrl = route('categories.edit', $category);
+                    $toggleUrl = route('categories.toggle', $category);
+                    $buttonClass = $category->is_active ? 'danger' : 'success';
+                    $buttonLabel = $category->is_active ? 'Nonaktifkan' : 'Aktifkan';
+
+                    return '<div class="text-end text-nowrap">'
+                        . '<a href="' . $editUrl . '" class="btn btn-outline-primary btn-sm">Ubah</a> '
+                        . '<form method="POST" action="' . $toggleUrl . '" class="d-inline" onsubmit="return confirm(\'Ubah status kategori ini?\')">'
+                        . csrf_field() . method_field('PATCH')
+                        . '<button type="submit" class="btn btn-outline-' . $buttonClass . ' btn-sm">' . $buttonLabel . '</button>'
+                        . '</form></div>';
+                })
+                ->rawColumns(['status', 'actions'])
+                ->toJson();
+        }
+
+        return view('categories.index');
     }
 
     public function create()
