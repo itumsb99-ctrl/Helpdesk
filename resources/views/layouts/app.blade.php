@@ -4,6 +4,7 @@
 <title>@yield('title','Helpdesk') - Rumah Sakit UniMedika Setu Bekasi</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://cdn.datatables.net/2.3.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
 <style>
 :root{--uni-navy:#162742;--uni-navy-deep:#102039;--uni-teal:#2b9c91;--uni-teal-dark:#197d77;--uni-bg:#eef3f7;--uni-border:#d5e0e9;--uni-text:#172943;--uni-muted:#657991;--bs-primary:#2b9c91;--bs-primary-rgb:43,156,145;--bs-link-color:#197d77;--bs-link-hover-color:#145f5b;--bs-body-color:var(--uni-text);--bs-body-bg:var(--uni-bg)}
 body{background:var(--uni-bg);color:var(--uni-text)}a{color:var(--bs-link-color)}a:hover{color:var(--bs-link-hover-color)}
@@ -149,6 +150,35 @@ body{overflow-x:hidden}
 @yield('content')</main></div>
 @else @yield('guest') @endif
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.4/js/dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.4/js/dataTables.bootstrap5.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    if (!window.jQuery || !jQuery.fn.DataTable) return;
+    jQuery("main.main table").each(function () {
+        const table = jQuery(this);
+        if (table.find("thead th").length === 0 || table.closest(".dataTables_wrapper").length) return;
+        if (table.find("tbody tr").length === 1 && table.find("tbody td[colspan]").length) return;
+        if (table.find("thead th").length !== table.find("tbody tr:first td").length && table.find("tbody tr").length) return;
+        table.DataTable({
+            pageLength: 10,
+            lengthMenu: [ [10, 25, 50, 100], [10, 25, 50, 100] ],
+            ordering: true,
+            searching: true,
+            info: true,
+            autoWidth: false,
+            scrollX: true,
+            language: {
+                decimal: ",", emptyTable: "Tidak ada data tersedia", info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+                infoEmpty: "Menampilkan 0 sampai 0 dari 0 data", infoFiltered: "(disaring dari _MAX_ total data)",
+                lengthMenu: "Tampilkan _MENU_ data", loadingRecords: "Memuat...", processing: "Memproses...",
+                search: "Cari:", zeroRecords: "Data tidak ditemukan", paginate: { first: "Pertama", last: "Terakhir", next: "Berikutnya", previous: "Sebelumnya" }
+            }
+        });
+    });
+});
+</script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const notificationButton = document.getElementById('notificationDropdown');
