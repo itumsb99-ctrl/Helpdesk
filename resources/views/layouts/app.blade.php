@@ -158,7 +158,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!window.jQuery || !jQuery.fn.DataTable) return;
     jQuery("main.main table").each(function () {
         const table = jQuery(this);
-        if (table.find("thead th").length === 0 || table.closest(".dataTables_wrapper").length) return;
+        if (table.find("thead th").length === 0 || table.closest(".dataTables_wrapper").length || table.is("[data-server-side=\"true\"]")) return;
         // Keep Laravel pagination in control until that table is wired to server-side DataTables.
         if (table.closest(".card-body").find("nav[aria-label*=Pagination], .pagination").length) return;
         if (table.find("tbody tr").length === 1 && table.find("tbody td[colspan]").length) return;
