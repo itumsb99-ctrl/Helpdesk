@@ -5,14 +5,38 @@ namespace App\Http\Controllers;
 use App\Models\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Yajra\DataTables\Facades\DataTables;
 
 class UnitController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('units.index', [
-            'units' => Unit::orderBy('name')->paginate(15),
-        ]);
+        if ($request->ajax()) {
+            return DataTables::eloquent(Unit::query())
+                ->addColumn('status', function (Unit $unit) {
+                    $class = $unit->is_active ? 'success' : 'secondary';
+                    $label = $unit->is_active ? 'Aktif' : 'Nonaktif';
+
+                    return '<span class="badge text-bg-' . $class . '">' . $label . '</span>';
+                })
+                ->addColumn('actions', function (Unit $unit) {
+                    $editUrl = route('units.edit', $unit);
+                    $toggleUrl = route('units.toggle', $unit);
+                    $buttonClass = $unit->is_active ? 'danger' : 'success';
+                    $buttonLabel = $unit->is_active ? 'Nonaktifkan' : 'Aktifkan';
+
+                    return '<div class="text-end text-nowrap">'
+                        . '<a href="' . $editUrl . '" class="btn btn-outline-primary btn-sm">Ubah</a> '
+                        . '<form method="POST" action="' . $toggleUrl . '" class="d-inline" onsubmit="return confirm(\'Ubah status unit ini?\')">'
+                        . csrf_field() . method_field('PATCH')
+                        . '<button type="submit" class="btn btn-outline-' . $buttonClass . ' btn-sm">' . $buttonLabel . '</button>'
+                        . '</form></div>';
+                })
+                ->rawColumns(['status', 'actions'])
+                ->toJson();
+        }
+
+        return view('units.index');
     }
 
     public function create()
