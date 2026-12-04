@@ -37,6 +37,7 @@ class AssetsExport implements FromCollection, WithHeadings, WithMapping, ShouldA
             'Rekomendasi',
             'Rencana Penggantian (Bulan/Tahun)',
             'Estimasi Biaya',
+            'Asset Code',
         ];
     }
 
@@ -62,6 +63,7 @@ class AssetsExport implements FromCollection, WithHeadings, WithMapping, ShouldA
             $asset->recommendation,
             $asset->replacement_plan_display,
             $asset->estimated_cost,
+            $asset->asset_code,
         ];
     }
 }
