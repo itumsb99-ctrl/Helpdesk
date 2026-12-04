@@ -22,6 +22,17 @@
             </div>
         @endif
 
+        <div class="alert alert-info small">
+            Unduh template Excel terlebih dahulu. Jangan mengubah nama worksheet <strong>Sheet2</strong>
+            dan susunan kolomnya. Isi data mulai dari baris kedua; kolom No boleh dikosongkan.
+        </div>
+
+        <div class="mb-3">
+            <a href="{{ route('assets.import.template') }}" class="btn btn-outline-success">
+                <i class="bi bi-file-earmark-excel me-1"></i> Download Template Excel
+            </a>
+        </div>
+
         <div class="alert alert-warning small">
             Baris tanpa Device Name akan dilewati. Import ulang file yang sama akan
             memperbarui data berdasarkan nomor baris sumber, bukan membuat salinan baru.
