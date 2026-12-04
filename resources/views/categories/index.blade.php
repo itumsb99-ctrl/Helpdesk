@@ -7,26 +7,27 @@
         <div><h6 class="fw-bold mb-1">Daftar Kategori Gangguan</h6><div class="small text-secondary">Kategori yang nonaktif tidak dapat dipilih saat membuat tiket.</div></div>
         <a href="{{ route('categories.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Tambah Kategori</a>
     </div>
-    <div class="table-responsive"><table class="table align-middle">
+    <div class="table-responsive"><table id="categories-table" class="table align-middle w-100">
         <thead><tr><th>Nama Kategori</th><th>Deskripsi</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
-        <tbody>
-        @forelse($categories as $category)
-            <tr>
-                <td class="fw-semibold">{{ $category->name }}</td>
-                <td>{{ $category->description ?: '-' }}</td>
-                <td><span class="badge {{ $category->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $category->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
-                <td class="text-end text-nowrap">
-                    <a href="{{ route('categories.edit', $category) }}" class="btn btn-outline-primary btn-sm">Ubah</a>
-                    <form method="POST" action="{{ route('categories.toggle', $category) }}" class="d-inline">@csrf @method('PATCH')
-                        <button class="btn btn-outline-{{ $category->is_active ? 'danger' : 'success' }} btn-sm" onclick="return confirm('Ubah status kategori ini?')">{{ $category->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
-                    </form>
-                </td>
-            </tr>
-        @empty
-            <tr><td colspan="4" class="text-center text-secondary py-4">Belum ada kategori.</td></tr>
-        @endforelse
-        </tbody>
+        <tbody></tbody>
     </table></div>
-    {{ $categories->links() }}
 </div></div>
 @endsection
+@push('scripts')
+<script>
+$(function () {
+    $('#categories-table').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: @json(route('categories.index')),
+        columns: [
+            { data: 'name', name: 'name' },
+            { data: 'description', name: 'description', defaultContent: '-' },
+            { data: 'status', name: 'is_active', searchable: false, orderable: true },
+            { data: 'actions', name: 'actions', searchable: false, orderable: false }
+        ],
+        order: [[0, 'asc']]
+    });
+});
+</script>
+@endpush
