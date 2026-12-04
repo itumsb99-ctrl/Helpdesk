@@ -13,14 +13,33 @@
         <div class="col-md-2"><select name="status" class="form-select"><option value="">Semua Status</option><option value="active" @selected(request('status')==='active')>Aktif</option><option value="inactive" @selected(request('status')==='inactive')>Nonaktif</option></select></div>
         <div class="col-md-2 d-flex gap-2"><button class="btn btn-outline-primary w-100">Filter</button><a href="{{ route('users.index') }}" class="btn btn-outline-secondary">Reset</a></div>
     </form>
-    <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Nomor Pegawai</th><th>Nama</th><th>Email</th><th>Role</th><th>Unit / Instalasi</th><th>Status</th><th class="text-end">Aksi</th></tr></thead><tbody>
-    @forelse($users as $u)
-        <tr><td class="fw-semibold">{{ $u->employee_id }}</td><td class="fw-semibold">{{ $u->name }}</td><td>{{ $u->email }}</td><td><span class="badge text-bg-light border text-capitalize">{{ $u->role }}</span></td><td>{{ $u->unit ?: '-' }}</td><td><span class="badge {{ $u->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $u->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
-            <td class="text-end text-nowrap"><a href="{{ route('users.edit', $u) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square"></i> Ubah</a>
-            @if(auth()->id() !== $u->id)<form method="POST" action="{{ route('users.toggle', $u) }}" class="d-inline" onsubmit="return confirm('Yakin ingin {{ $u->is_active ? 'menonaktifkan' : 'mengaktifkan' }} akun ini?')">@csrf @method('PATCH')<button class="btn btn-sm {{ $u->is_active ? 'btn-outline-danger' : 'btn-outline-success' }}">{{ $u->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button></form>@endif</td>
-        </tr>
-    @empty<tr><td colspan="7" class="text-center text-secondary py-4">Tidak ada pengguna yang sesuai.</td></tr>@endforelse
-    </tbody></table></div>
-    {{ $users->links() }}
+    <div class="table-responsive"><table id="users-table" data-server-side="true" class="table align-middle w-100">
+      <thead><tr><th>Nomor Pegawai</th><th>Nama</th><th>Email</th><th>Role</th><th>Unit / Instalasi</th><th>Status</th><th class="text-end">Aksi</th></tr></thead><tbody></tbody>
+    </table></div>
 </div></div>
 @endsection
+@push('scripts')
+<script>
+$(function () {
+    $('#users-table').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: { url: @json(route('users.index')), data: function (d) {
+            d.q = @json(request('q'));
+            d.role = @json(request('role'));
+            d.status = @json(request('status'));
+        }},
+        columns: [
+            { data: 'employee_id', name: 'employee_id' },
+            { data: 'name', name: 'name' },
+            { data: 'email', name: 'email' },
+            { data: 'role', name: 'role', searchable: false },
+            { data: 'unit', name: 'unit', defaultContent: '-' },
+            { data: 'status_label', name: 'is_active', searchable: false },
+            { data: 'actions', name: 'actions', searchable: false, orderable: false }
+        ],
+        order: [[1, 'asc']]
+    });
+});
+</script>
+@endpush
