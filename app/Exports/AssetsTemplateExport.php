@@ -34,6 +34,7 @@ class AssetsTemplateExport implements FromArray, WithHeadings, WithTitle, Should
             'Rekomendasi',
             'Rencana Penggantian (Bulan/Tahun)',
             'Estimasi Biaya',
+            'Asset Code',
         ];
     }
 
