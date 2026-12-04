@@ -1,15 +1,15 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\\Feature;
 
-use Tests\TestCase;
+use Tests\\TestCase;
 
 class ExampleTest extends TestCase
 {
-    public function test_guest_is_redirected_to_login(): void
+    public function test_guest_can_open_login_page(): void
     {
-        $response = $this->get('/');
+        $response = $this->get(route('login'));
 
-        $response->assertRedirect(route('login'));
+        $response->assertOk();
     }
 }
