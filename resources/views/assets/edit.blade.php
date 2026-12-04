@@ -28,6 +28,12 @@
 
             <div class="row g-3">
                 <div class="col-md-6">
+                    <label for="asset_code" class="form-label">Kode Aset *</label>
+                    <input type="text" id="asset_code" name="asset_code" class="form-control"
+                           maxlength="50" value="{{ old('asset_code', $asset->asset_code) }}" required>
+                </div>
+
+                <div class="col-md-6">
                     <label for="device_name" class="form-label">Device Name *</label>
                     <input type="text" id="device_name" name="device_name" class="form-control"
                            maxlength="150" value="{{ old('device_name', $asset->device_name) }}" required>
