@@ -16,7 +16,7 @@ class AssetsWorkbookImport implements WithMultipleSheets
     public function sheets(): array
     {
         return [
-            'Sheet2' => $this->assetsSheet,
+            0 => $this->assetsSheet,
         ];
     }
 
