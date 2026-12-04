@@ -8,8 +8,8 @@
     <div class="card-body">
         <h6 class="fw-bold mb-2">Import Inventaris dari Excel</h6>
         <p class="text-secondary small mb-3">
-            Sistem hanya membaca worksheet <strong>Sheet2</strong> dan tabel
-            <strong>Assets_IT</strong> (A1:Q208). Worksheet lain tidak akan diproses.
+            Sistem membaca worksheet <strong>Sheet2</strong>. Kode Aset berada di kolom R;
+            kolom A sampai Q tetap mengikuti susunan template sebelumnya.
         </p>
 
         @if ($errors->any())
@@ -34,9 +34,9 @@
         </div>
 
         <div class="alert alert-warning small">
-            Baris tanpa Device Name akan dilewati. Import ulang file yang sama akan
-            memperbarui data berdasarkan nomor baris sumber, bukan membuat salinan baru.
-            Data aset yang dimasukkan secara manual tidak akan dihapus.
+            Baris tanpa Device Name akan dilewati. Kode Aset yang diisi menjadi identitas tetap
+            perangkat. Jika kosong, sistem membuat kode otomatis. Kode duplikat dalam satu file
+            akan ditolak. Template lama tanpa kode aset tetap didukung sementara.
         </div>
 
         <form method="POST" action="{{ route('assets.import.store') }}" enctype="multipart/form-data">
