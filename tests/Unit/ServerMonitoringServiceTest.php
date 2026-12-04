@@ -1,14 +1,17 @@
 <?php
 
-namespace Tests\Unit;
+namespace Tests\\Unit;
 
-use App\Services\ServerMonitoringService;
-use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Http;
-use Tests\TestCase;
+use App\\Services\\ServerMonitoringService;
+use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use Illuminate\\Support\\Facades\\Config;
+use Illuminate\\Support\\Facades\\Http;
+use Tests\\TestCase;
 
 class ServerMonitoringServiceTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_http_endpoint_with_success_response_is_online(): void
     {
         Config::set('server_monitoring.targets', [
