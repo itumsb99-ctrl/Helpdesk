@@ -187,8 +187,8 @@ new Chart(document.getElementById('trendChart'), {
         datasets: [{
             label: 'Tiket',
             data: @json($trend->pluck('total')),
-            borderColor: '#12a9b0',
-            backgroundColor: 'rgba(18,169,176,.14)',
+            borderColor: '#2b9c91',
+            backgroundColor: 'rgba(43,156,145,.16)',
             fill: true,
             tension: .35
         }]
@@ -205,7 +205,7 @@ new Chart(document.getElementById('statusChart'), {
         labels: @json($statusData->map(fn ($item) => $statusLabels[$item->status] ?? $item->status)),
         datasets: [{
             data: @json($statusData->pluck('total')),
-            backgroundColor: ['#12a9b0', '#9dc42c', '#f2c14e', '#0b7880', '#6f9f24', '#8ba6a6']
+            backgroundColor: ['#2b9c91', '#162742', '#f2c14e', '#8fb7c8', '#a8c5b7', '#9baec2']
         }]
     },
     options: { plugins: { legend: { position: 'bottom' } } }
