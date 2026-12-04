@@ -5,6 +5,7 @@ namespace App\Imports;
 use App\Models\Asset;
 use DateTimeInterface;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithLimit;
@@ -19,10 +20,26 @@ class AssetsSheetImport implements ToCollection, WithStartRow, WithLimit
 
     public function collection(Collection $rows): void
     {
+        $seenCodes = [];
+
+        foreach ($rows as $row) {
+            $values = $row->toArray();
+            $assetCode = strtoupper(trim((string) ($values[17] ?? '')));
+
+            if ($assetCode !== '') {
+                if (isset($seenCodes[$assetCode])) {
+                    throw ValidationException::withMessages([
+                        'file' => "Kode aset {$assetCode} muncul lebih dari satu kali dalam file Excel.",
+                    ]);
+                }
+
+                $seenCodes[$assetCode] = true;
+            }
+        }
+
         foreach ($rows as $row) {
             $rowNumber = $this->excelRowNumber++;
             $values = $row->toArray();
-
             $deviceName = trim((string) ($values[1] ?? ''));
 
             if ($deviceName === '') {
@@ -30,8 +47,7 @@ class AssetsSheetImport implements ToCollection, WithStartRow, WithLimit
                 continue;
             }
 
-            $sourceKey = 'Assets_IT:' . $rowNumber;
-
+            $assetCode = strtoupper(trim((string) ($values[17] ?? '')));
             $data = [
                 'device_name' => $deviceName,
                 'operating_system' => $this->clean($values[2] ?? null),
@@ -48,18 +64,27 @@ class AssetsSheetImport implements ToCollection, WithStartRow, WithLimit
                 'notes' => $this->clean($values[13] ?? null),
                 'recommendation' => $this->clean($values[14] ?? null),
                 'replacement_plan' => $this->normalizeReplacementPlan($values[15] ?? null),
-                'estimated_cost' => is_numeric($values[16] ?? null)
-                    ? $values[16]
-                    : null,
+                'estimated_cost' => is_numeric($values[16] ?? null) ? $values[16] : null,
             ];
 
-            $asset = Asset::firstOrNew(['source_key' => $sourceKey]);
+            if ($assetCode !== '') {
+                $asset = Asset::firstOrNew(['asset_code' => $assetCode]);
+                $data['asset_code'] = $assetCode;
+            } else {
+                // Legacy/blank-code import compatibility; new template users should retain the generated code.
+                $sourceKey = 'Assets_IT:' . $rowNumber;
+                $asset = Asset::where('source_key', $sourceKey)->first() ?? new Asset();
+                if (!$asset->exists) {
+                    $data['source_key'] = $sourceKey;
+                }
+            }
 
-            if ($asset->exists) {
-                $asset->fill($data)->save();
+            $wasExisting = $asset->exists;
+            $asset->fill($data)->save();
+
+            if ($wasExisting) {
                 $this->updatedCount++;
             } else {
-                $asset->fill($data)->save();
                 $this->importedCount++;
             }
         }
@@ -113,18 +138,7 @@ class AssetsSheetImport implements ToCollection, WithStartRow, WithLimit
         return $value === '' ? null : $value;
     }
 
-    public function importedCount(): int
-    {
-        return $this->importedCount;
-    }
-
-    public function updatedCount(): int
-    {
-        return $this->updatedCount;
-    }
-
-    public function skippedCount(): int
-    {
-        return $this->skippedCount;
-    }
+    public function importedCount(): int { return $this->importedCount; }
+    public function updatedCount(): int { return $this->updatedCount; }
+    public function skippedCount(): int { return $this->skippedCount; }
 }
