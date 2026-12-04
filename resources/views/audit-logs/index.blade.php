@@ -44,55 +44,40 @@
     <div class="card-body">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h6 class="fw-bold mb-0">Catatan aktivitas sistem</h6>
-            <span class="badge text-bg-light border">{{ $histories->total() }} aktivitas</span>
+            <span class="small text-secondary">Pencarian dan pagination diproses server</span>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead>
-                    <tr>
-                        <th>Waktu</th>
-                        <th>Tiket</th>
-                        <th>Aktivitas</th>
-                        <th>Pelaku</th>
-                        <th>Detail perubahan</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($histories as $history)
-                        <tr>
-                            <td class="text-nowrap small">{{ $history->created_at->format('d/m/Y H:i:s') }}</td>
-                            <td>
-                                @if($history->ticket)
-                                    <a href="{{ route('tickets.show', $history->ticket) }}" class="fw-semibold text-decoration-none">{{ $history->ticket->ticket_number }}</a>
-                                    <div class="small text-secondary">{{ $history->ticket->title }}</div>
-                                @else
-                                    <span class="text-muted">Tiket tidak tersedia</span>
-                                @endif
-                            </td>
-                            <td><span class="badge text-bg-info">{{ str_replace('_', ' ', ucfirst($history->event)) }}</span></td>
-                            <td>
-                                <div class="fw-semibold">{{ $history->user?->name ?? 'Sistem' }}</div>
-                                <div class="small text-secondary">{{ $history->user?->employee_id ?? ($history->user?->role ?? 'Otomatis') }}</div>
-                            </td>
-                            <td class="small">
-                                @if($history->old_value)
-                                    <div><span class="text-secondary">Sebelumnya:</span> {{ $history->old_value }}</div>
-                                @endif
-                                @if($history->new_value)
-                                    <div><span class="text-secondary">Menjadi / keterangan:</span> {{ $history->new_value }}</div>
-                                @endif
-                                @if(!$history->old_value && !$history->new_value)
-                                    <span class="text-muted">Tidak ada detail tambahan</span>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="text-center text-secondary py-4">Belum ada aktivitas yang sesuai dengan filter.</td></tr>
-                    @endforelse
-                </tbody>
+            <table id="audit-logs-table" data-server-side="true" class="table table-hover align-middle w-100">
+                <thead><tr><th>Waktu</th><th>Tiket</th><th>Aktivitas</th><th>Pelaku</th><th>Detail perubahan</th></tr></thead>
+                <tbody></tbody>
             </table>
         </div>
-        {{ $histories->links() }}
-    </div>
+</div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+$(function () {
+    $('#audit-logs-table').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: { url: @json(route('audit-logs.index')), data: function (d) {
+            d.q = @json(request('q'));
+            d.event = @json(request('event'));
+            d.actor = @json(request('actor'));
+            d.from = @json(request('from'));
+            d.to = @json(request('to'));
+        }},
+        columns: [
+            { data: 'created_at', name: 'created_at' },
+            { data: 'ticket_info', name: 'ticket.ticket_number', searchable: false, orderable: false },
+            { data: 'event', name: 'event' },
+            { data: 'actor_info', name: 'user.name', searchable: false, orderable: false },
+            { data: 'change_detail', name: 'new_value', searchable: false, orderable: false }
+        ],
+        order: [[0, 'desc']]
+    });
+});
+</script>
+@endpush
